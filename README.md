@@ -1,5 +1,5 @@
 > [!warning]
-> Some functions require Mathematica 13.1+.
+> Some functions require Mathematica 14.
 
 ## Installation
 
