@@ -1,12 +1,7 @@
 > [!warning]
-> Some functions require Mathematica 13.1 or a later version.
+> Some functions require Mathematica 13.1+.
 
 ## Installation
 
-1. Click `Code` - `Download ZIP` to download the compressed package.
-2. Extract it to `FileNameJoin[$UserBaseDirectory, "Applications"]`.
-3. Import it using `` << Metal` ``.
-
-## Update
-
-If you have Git, simply use `git pull` to update; otherwise, you need to repeat the installation process above.
+1. Download `Metal.m` to `FileNameJoin[$UserBaseDirectory, "Applications"]`.
+2. Import it using `` << Metal` ``.
