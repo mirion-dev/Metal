@@ -7,10 +7,6 @@
 BeginPackage["Metal`"];
 
 
-TimingTest::usage = "\
-TimingTest[code] \:8fd4\:56de\:6267\:884c code \:6240\:82b1\:8d39\:7684\:65f6\:95f4\:548c\:7ed3\:679c.
-TimingTest[code,n] \:8fd4\:56de\:6267\:884c code n \:6b21\:6240\:82b1\:8d39\:7684\:65f6\:95f4\:548c\:7ed3\:679c.";
-
 PassOptions::usage = "\
 PassOptions[from,to,opts] \:5728 from \:548c to \:95f4\:4f20\:9012 opts.";
 
@@ -25,6 +21,7 @@ CoefficientSeparation[expr,x] \:8fd4\:56de expr \:7cfb\:6570\:548c\:4f59\:4e0b\:
 
 FirstCoefficient::usage = "\
 FirstCoefficient[poly,x] \:8fd4\:56de poly \:6700\:9ad8\:6b21\:9879\:7684\:7cfb\:6570.";
+(* \:51fa\:4e8e\:6027\:80fd\:8003\:8651\:672a\:7ea6\:675f\:53c2\:6570 *)
 
 PolynomialReverse::usage = "\
 PolynomialReverse[poly,x] \:7ed9\:51fa poly \:7684\:53cd\:5411\:591a\:9879\:5f0f.";
@@ -62,52 +59,45 @@ ContinuedFractionExpand::usage = "\
 ContinuedFractionExpand[f,{x,n}] \:7ed9\:51fa\:51fd\:6570 f \:7684\:524d n \:9879\:8fde\:5206\:6570\:5c55\:5f00.";
 
 ContinuedFractionExpandPeriod::usage = "\
-ContinuedFractionExpandPeriod[\!\(\*FormBox[SqrtBox[\(r\)],
-TraditionalForm]\),x] \:7ed9\:51fa\:51fd\:6570 \!\(\*FormBox[SqrtBox[\(r\)],
-TraditionalForm]\) \:7684\:8fde\:5206\:6570\:5c55\:5f00\:6700\:5c0f\:5468\:671f.";
+ContinuedFractionExpandPeriod[sqrt(r),x] \:7ed9\:51fa\:51fd\:6570 sqrt(r) \:7684\:8fde\:5206\:6570\:5c55\:5f00\:6700\:5c0f\:5468\:671f.";
 
 FromContinuedFractionExpand::usage = "\
 FromContinuedFractionExpand[list] \:6839\:636e list \:6784\:9020\:8fde\:5206\:6570.";
 
 IBP::usage = "\
-IBP[u,x] \:7ed9\:51fa \[Integral]u\[DifferentialD]v \:7684\:5206\:90e8\:79ef\:5206.
-IBP[u,v,x] \:7ed9\:51fa \[Integral]u\[DifferentialD]x \:7684\:5206\:90e8\:79ef\:5206.
-IBP[u,{x,a,b}] \:7ed9\:51fa \!\(\*FormBox[\(\*SubsuperscriptBox[\(\[Integral]\), \(a\), \(b\)]u \[DifferentialD]x\),
-TraditionalForm]\) \:7684\:5206\:90e8\:79ef\:5206.
-IBP[u,v,{x,a,b}] \:7ed9\:51fa \!\(\*FormBox[\(\*SubsuperscriptBox[\(\[Integral]\), \(a\), \(b\)]u \[DifferentialD]v\),
-TraditionalForm]\) \:7684\:5206\:90e8\:79ef\:5206.";
+IBP[u,x] \:7ed9\:51fa \[Integral]u \[DifferentialD]v \:7684\:5206\:90e8\:79ef\:5206.
+IBP[u,v,x] \:7ed9\:51fa \[Integral]u \[DifferentialD]x \:7684\:5206\:90e8\:79ef\:5206.
+IBP[u,{x,a,b}] \:7ed9\:51fa \[Integral]_a^b u \[DifferentialD]x \:7684\:5206\:90e8\:79ef\:5206.
+IBP[u,v,{x,a,b}] \:7ed9\:51fa \[Integral]_a^b u \[DifferentialD]v \:7684\:5206\:90e8\:79ef\:5206.";
 
 IBS::usage = "\
 IBS[f,ex==et] \:7ed9\:51fa \[Integral]f \[DifferentialD]x \:6362\:5143 ex==et \:540e\:7684\:7ed3\:679c.
 IBS[f,x==et,t] \:7ed9\:51fa \[Integral]f \[DifferentialD]x \:6362\:5143 x==et \:540e\:7684\:7ed3\:679c.
 IBS[f,ex==t,x] \:7ed9\:51fa \[Integral]f \[DifferentialD]x \:6362\:5143 ex==t \:540e\:7684\:7ed3\:679c.
 IBS[f,ex==et,x,t] \:7ed9\:51fa \[Integral]f \[DifferentialD]x \:6362\:5143 ex==et \:540e\:7684\:7ed3\:679c.
-IBS[f,{a,b},ex==et] \:7ed9\:51fa \!\(\*FormBox[\(\*SubsuperscriptBox[\(\[Integral]\), \(a\), \(b\)]f \[DifferentialD]x\),
-TraditionalForm]\) \:6362\:5143 ex==et \:540e\:7684\:7ed3\:679c.
-IBS[f,{a,b},x==et,t] \:7ed9\:51fa \!\(\*FormBox[\(\*SubsuperscriptBox[\(\[Integral]\), \(a\), \(b\)]f \[DifferentialD]x\),
-TraditionalForm]\) \:6362\:5143 x==et \:540e\:7684\:7ed3\:679c.
-IBS[f,{a,b},ex==t,x] \:7ed9\:51fa \!\(\*FormBox[\(\*SubsuperscriptBox[\(\[Integral]\), \(a\), \(b\)]f \[DifferentialD]x\),
-TraditionalForm]\) \:6362\:5143 ex==t \:540e\:7684\:7ed3\:679c.
-IBS[f,{a,b},ex==et,x,t] \:7ed9\:51fa \!\(\*FormBox[\(\*SubsuperscriptBox[\(\[Integral]\), \(a\), \(b\)]f \[DifferentialD]x\),
-TraditionalForm]\) \:6362\:5143 ex==et \:540e\:7684\:7ed3\:679c.";
+IBS[f,{a,b},ex==et] \:7ed9\:51fa \[Integral]_a^b f \[DifferentialD]x \:6362\:5143 ex==et \:540e\:7684\:7ed3\:679c.
+IBS[f,{a,b},x==et,t] \:7ed9\:51fa \[Integral]_a^b f \[DifferentialD]x \:6362\:5143 x==et \:540e\:7684\:7ed3\:679c.
+IBS[f,{a,b},ex==t,x] \:7ed9\:51fa \[Integral]_a^b f \[DifferentialD]x \:6362\:5143 ex==t \:540e\:7684\:7ed3\:679c.
+IBS[f,{a,b},ex==et,x,t] \:7ed9\:51fa \[Integral]_a^b f \[DifferentialD]x \:6362\:5143 ex==et \:540e\:7684\:7ed3\:679c.";
 
 IntegrateCF::usage = "\
 IntegrateCF[expr,x] \:4f7f\:7528\:8fde\:5206\:6570\:5c55\:5f00\:6cd5\:6c42 expr \:5173\:4e8e x \:7684\:4e0d\:5b9a\:79ef\:5206.";
 
 IgusaClebschI2::usage = "\
-IgusaClebschI2[poly,x] \:8fd4\:56de\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x) \:7684 Igusa-Clebsch \:4e0d\:53d8\:91cf I2.";
+IgusaClebschI2[poly,x] \:8fd4\:56de\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x) \:7684 Igusa-Clebsch \:4e0d\:53d8\:91cf I_2.";
 
 IgusaClebschI4::usage = "\
-IgusaClebschI4[poly,x] \:8fd4\:56de\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x) \:7684 Igusa-Clebsch \:4e0d\:53d8\:91cf I4.";
+IgusaClebschI4[poly,x] \:8fd4\:56de\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x) \:7684 Igusa-Clebsch \:4e0d\:53d8\:91cf I_4.";
 
 IgusaClebschI6::usage = "\
-IgusaClebschI6[poly,x] \:8fd4\:56de\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x) \:7684 Igusa-Clebsch \:4e0d\:53d8\:91cf I6.";
+IgusaClebschI6[poly,x] \:8fd4\:56de\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x) \:7684 Igusa-Clebsch \:4e0d\:53d8\:91cf I_6.";
 
 IgusaClebschI10::usage = "\
-IgusaClebschI10[poly,x] \:8fd4\:56de\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x) \:7684 Igusa-Clebsch \:4e0d\:53d8\:91cf I10.";
+IgusaClebschI10[poly,x] \:8fd4\:56de\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x) \:7684 Igusa-Clebsch \:4e0d\:53d8\:91cf I_10.";
 
 IgusaClebschInvariants::usage = "\
 IgusaClebschInvariants[poly,x] \:8fd4\:56de\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x) \:7684 Igusa-Clebsch \:4e0d\:53d8\:91cf.";
+(* \:51fa\:4e8e\:6027\:80fd\:8003\:8651\:524d\:56db\:4e2a\:51fd\:6570\:672a\:7ea6\:675f\:53c2\:6570 *)
 
 EllipticIntegralTransformOrder::usage = "\
 EllipticIntegralTransformOrder[poly,x] \:8fd4\:56de\:5c06\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x) \:76f8\:5173\:8d85\:692d\:5706\:79ef\:5206\:53d8\:6362\:4e3a\:692d\:5706\:79ef\:5206\:9700\:8981\:7684\:9636\:6570";
@@ -131,18 +121,15 @@ Begin["`Private`"];
 
 
 (* ::Subsection:: *)
-(*TimingTest*)
-
-
-Attributes[TimingTest] = {HoldAll};
-TimingTest[code_, n_Integer:1] := Module[{}, ClearSystemCache[]; AbsoluteTiming[Do[code, n - 1]; code]];
-
-
-(* ::Subsection:: *)
 (*PassOptions*)
 
 
-PassOptions[from_, to_, opts:OptionsPattern[]] := Sequence @@ FilterRules[GatherBy[{opts, Sequence @@ Options[from]}, First][[All,1]], Options[to]];
+PassOptions[from_, to_, opts: OptionsPattern[]] :=
+    Sequence @@ FilterRules[Join[{opts}, Options@from], Options@to];
+
+
+(* ::Input:: *)
+(*PassOptions[Plot, Plot3D, AspectRatio -> Automatic] // RepeatedTiming*)
 
 
 (* ::Section:: *)
@@ -157,6 +144,10 @@ Attributes[AlgebraicExpressionQ] = {Listable};
 AlgebraicExpressionQ[expr_, x_Symbol] := Catch[RationalExpressionQ[expr /. Sqrt[a_] :> a /. (a_)^(b_) :> (If[ !FreeQ[b, x], Throw[False]]; a), x]];
 
 
+(* ::Input:: *)
+(*AlgebraicExpressionQ[{x,1/E^x,((1+x^3)^(1/a)+1)/(1+Sqrt[1+x^3])^b,((1+x^3)^(1/a)+1)/(1+Sqrt[1+x^3])^x},x]//RepeatedTiming*)
+
+
 (* ::Subsection:: *)
 (*ExpressionPivot*)
 
@@ -166,6 +157,10 @@ ExpressionPivotSymbolList = {Symbol["x"], Symbol["y"], Symbol["z"], Symbol["u"],
 ExpressionPivot[expr_] := Catch[Do[If[ !FreeQ[expr, i], Throw[i]], {i, ExpressionPivotSymbolList}]; FirstCase[expr, _Symbol?( !NumericQ[#1] & ), Symbol, {-1}]];
 
 
+(* ::Input:: *)
+(*ExpressionPivot[{1,a,x,a/(a+x),E^x,Sin[\[Theta]]}]//RepeatedTiming*)
+
+
 (* ::Subsection:: *)
 (*CoefficientSeparation*)
 
@@ -173,6 +168,11 @@ ExpressionPivot[expr_] := Catch[Do[If[ !FreeQ[expr, i], Throw[i]], {i, Expressio
 Attributes[CoefficientSeparation] = {Listable};
 CoefficientSeparation[expr_, x_Symbol] /; FreeQ[expr, x] := {expr, 1};
 CoefficientSeparation[expr_, x_Symbol] := Replace[expr, Longest[c_.]*(r_) /; FreeQ[c, x] -> {c, r}];
+
+
+(* ::Input:: *)
+(*CoefficientSeparation[{0,(a+b)/2,2/(a+b),(a+b)/(2x),x,-x},x]//RepeatedTiming*)
+(*CoefficientSeparation[{2a Sin[x]+4a x,2a Sin[x]+4a x//Simplify},x]*)
 
 
 (* ::Section:: *)
@@ -187,12 +187,21 @@ Attributes[FirstCoefficient] = {Listable};
 FirstCoefficient[poly_, x_Symbol] := Coefficient[poly, x, Exponent[poly, x]];
 
 
+(* ::Input:: *)
+(*FirstCoefficient[{1,3x^3-x^2+1,-(1/4) x^2+1},x]//RepeatedTiming*)
+
+
 (* ::Subsection:: *)
 (*PolynomialReverse*)
 
 
 PolynomialReverse[poly_, x_Symbol] /; PolynomialQ[poly, x] := FromDigits[CoefficientList[poly, x], x];
 PolynomialReverse[poly_, x_Symbol, n_Integer] /; PolynomialQ[poly, x] := FromDigits[PadRight[CoefficientList[poly, x], n + 1], x];
+
+
+(* ::Input:: *)
+(*PolynomialReverse[a x^4+b x^3+c x^2+d x+e,x]//RepeatedTiming*)
+(*PolynomialReverse[x+1,x,2]//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
@@ -205,12 +214,21 @@ PolynomialRoots[poly_, x_Symbol, opts:OptionsPattern[]] /; PolynomialQ[poly, x] 
    Last @@@ Join[ToRules[Roots[poly == 0, x, PassOptions[PolynomialRoots, Roots, opts]]]];
 
 
+(* ::Input:: *)
+(*SolveValues[#==0,x,Cubics->False,Quartics->False]&/@{1,x+2(x-1),3x^2-4,x^3-x+1,2x^4-x+1}//Column//RepeatedTiming*)
+(*PolynomialRoots[{1,x+2(x-1),3x^2-4,x^3-x+1,2x^4-x+1},x]//Column//RepeatedTiming*)
+
+
 (* ::Subsection:: *)
 (*PolynomialRootApproximant*)
 
 
 Attributes[PolynomialRootApproximant] = {Listable};
 PolynomialRootApproximant[poly_, x_Symbol] /; PolynomialQ[poly, x] := FromDigits[RootApproximant /@ Reverse[CoefficientList[poly, x]], x];
+
+
+(* ::Input:: *)
+(*PolynomialRootApproximant[{12.4839411880551079719990460602151902980707014541089842238980666293350073603842403768400343526743627915530741297725467`94.85237999515779,0.0004451183409375643161809992946796098532659056946184070129760214843561697710836980353795023409035727841522219923812`94.58000822841214 + 0.0313471893268560893839089749092074553486347633759919308901113309235823869905837499332870757330334211854150054127592`94.65250687328087 x + 0.3365872782516560883377401360337685754578375977007642403548030231167455184808257798028720862212793023106416430504819`94.65773124633928 x^2 + 1.`94.66049314400742 x^3,0.0659483235720349337722247525188501528217737911194147688016923516305769591286599463361129043540128113481383205426679`95.15774671459718 + 1.`95.20456715049112 x - 0.158443195262402458452935338170328897483451274014428058101509663780586719858557240199135153126834`82.72581141179751 + 0``82.43377197117319 x},x]//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
@@ -222,6 +240,10 @@ Options[ComplexFactor] = Options[PolynomialRoots];
 ComplexFactor[poly_, x_Symbol, opts:OptionsPattern[]] /; PolynomialQ[poly, x] :=
    FirstCoefficient[poly, x]*Times @@ (x - PolynomialRoots[poly, x, PassOptions[ComplexFactor, PolynomialRoots, opts]]);
 ComplexFactor[poly_, opts:OptionsPattern[]] := ComplexFactor[poly, ExpressionPivot[poly], opts];
+
+
+(* ::Input:: *)
+(*ComplexFactor[{1,2x-1,3x^2-4,x^3-x+1,2x^4-x+1}]//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
@@ -236,6 +258,10 @@ RealFactor[poly_, x_Symbol, OptionsPattern[]] /; PolynomialQ[poly, x] := FirstCo
 RealFactor[poly_, opts:OptionsPattern[]] := RealFactor[poly, ExpressionPivot[poly], opts];
 
 
+(* ::Input:: *)
+(*RealFactor[{1,x-1,x^2+1,x^2-1,x^4-x^2+x-1,x^4+1,x^5-1}]//Column//RepeatedTiming*)
+
+
 (* ::Section:: *)
 (*Elementary Function*)
 
@@ -247,6 +273,10 @@ RealFactor[poly_, opts:OptionsPattern[]] := RealFactor[poly, ExpressionPivot[pol
 Options[PolynomialFit] = {InterpolatingFunction -> (RandomReal[#1, WorkingPrecision -> 100] & )};
 PolynomialFit[expr_, x_Symbol, n_Integer, OptionsPattern[]] := Module[{func = OptionValue[InterpolatingFunction]},
     InterpolatingPolynomial[Table[({#1, expr /. x -> #1} & )[func[i]], {i, n + 1}], x]];
+
+
+(* ::Input:: *)
+(*PolynomialFit[Sqrt[(-1.4243937934093903534275602521184661276558762949239483847068969623293897678182055765058930143822501391706888575283855`98.8616477717563 - 6.0787493630995370367389902780988235953539889166633008007447761863912557916514633380934566468811399031536693618508851`99.34451296352941 I) x^4] + (1/x^2) (0.1265838313471097656090092241738339559127332734980956061161124301082018973962819431060381450553047503939767784167368`98.66103012035872 - 0.1433841774990603527474956104390376637267704512903784882762956802663793694099468259038896875014593581088789647013074`98.84987441488302 I) Sqrt[(-1.4243937934093903534275602521184661276558762949239483847068969623293897678182055765058930143822501391706888575283855`98.8616477717563 - 6.0787493630995370367389902780988235953539889166633008007447761863912557916514633380934566468811399031536693618508851`99.34451296352941 I) x^4] - (1/x) (0.635319477339810577282757691757459211318031903290674735776555335743084279676082916733379590933633245481251661253907`99.45899536623044 - 0.0831879008572506827482387609833103049314327147977523420245821491725562432749498730441086414617837981003804417366339`98.816390827316 I) Sqrt[(-1.4243937934093903534275602521184661276558762949239483847068969623293897678182055765058930143822501391706888575283855`98.8616477717563 - 6.0787493630995370367389902780988235953539889166633008007447761863912557916514633380934566468811399031536693618508851`99.34451296352941 I) x^4],x,2]//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
@@ -267,6 +297,10 @@ ApartArcTan[expr_, x_Symbol, OptionsPattern[]] /; RationalExpressionQ[expr, x] :
 ApartArcTan[expr_, opts:OptionsPattern[]] := ApartArcTan[expr, ExpressionPivot[expr], opts];
 
 
+(* ::Input:: *)
+(*ApartArcTan[{1,x,1/x,(2x)/(1-x^2),x^2+1,(x+Sqrt[2])/(1-Sqrt[2]x),x+1/x,x^2/(x^4-1)}]//Column//RepeatedTiming*)
+
+
 (* ::Subsection:: *)
 (*ComplexApart*)
 
@@ -276,6 +310,10 @@ Options[ComplexApart] = Options[ComplexFactor];
 ComplexApart[expr_, x_Symbol, opts:OptionsPattern[]] /; RationalExpressionQ[expr, x] :=
    (Apart[#1/ComplexFactor[#2, x, PassOptions[ComplexFactor, ComplexApart, opts]], x] & ) @@ NumeratorDenominator[Together[expr]];
 ComplexApart[poly_, opts:OptionsPattern[]] := ComplexApart[poly, ExpressionPivot[poly], opts];
+
+
+(* ::Input:: *)
+(*ComplexApart[{1,(x+2)/(2x-1),(4x^4+2x^2-x+1)/(3x^2-4),(x+1)^2/(2 (x^2+1)^2 (x-2)^2)}]//Column//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
@@ -289,6 +327,10 @@ RealApart[expr_, x_Symbol, opts:OptionsPattern[]] /; RationalExpressionQ[expr, x
 RealApart[expr_, opts:OptionsPattern[]] := RealApart[expr, ExpressionPivot[expr], opts];
 
 
+(* ::Input:: *)
+(*RealApart[{1,1/(x^4+1),1/(x^2-5),1/(x^4+x^2-1)}]//Column//RepeatedTiming*)
+
+
 (* ::Section:: *)
 (*Continued Fraction*)
 
@@ -299,6 +341,11 @@ RealApart[expr_, opts:OptionsPattern[]] := RealApart[expr, ExpressionPivot[expr]
 
 ContinuedFractionExpand[f_, {x_Symbol, n_Integer}] := Module[{a, b = f}, Quiet[Table[a = Normal[Series[b, {x, Infinity, 0}]]; b = FullSimplify[1/(b - a)]; a,
       {i, n}], Series::sbyc]];
+
+
+(* ::Input:: *)
+(*ContinuedFractionExpand[Sqrt[x^4+4x^3-6x^2+4x+1],{x,10}]//RepeatedTiming*)
+(*ContinuedFractionExpand[Sqrt[x^8+2 x^7+7 x^6+6 x^5-x^4-10 x^3-6 x^2+1],{x,100}]//Short//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
@@ -314,11 +361,23 @@ ContinuedFractionExpandPeriod[Sqrt[rad_], x_Symbol, OptionsPattern[]] /; Polynom
           Sow[PolynomialReverse[c, x, n/2]]]; {a, b} = Simplify[(x^n*{a - c, -b})/((a - c)^2 - b^2*r)]; , {i, Infinity}]][[2,1]]];
 
 
+(* ::Input:: *)
+(*ContinuedFractionExpandPeriod[Sqrt[x^4+2x^2+4x+1],x]//RepeatedTiming*)
+(*ContinuedFractionExpandPeriod[Sqrt[x^4+4x^3-6x^2+4x+1],x]//RepeatedTiming*)
+(*ContinuedFractionExpandPeriod[Sqrt[x^8+2 x^7+7 x^6+6 x^5-x^4-10 x^3-6 x^2+1],x]//Short//RepeatedTiming*)
+(*ContinuedFractionExpandPeriod[N[\[Sqrt](x+x^4 Root[-6075 - 405 # - 153 #^2 + #^3& , 2, 0]+x^3 Root[-5400 + 540 # - 90 #^2 + #^3& , 3, 0]+x^2 Root[-351 - 81 # - 9 #^2 + #^3& , 2, 0]),100],x]//RepeatedTiming*)
+
+
 (* ::Subsection:: *)
 (*FromContinuedFractionExpand*)
 
 
 FromContinuedFractionExpand[list_List] := Fold[#2 + 1/#1 & , Reverse[list]];
+
+
+(* ::Input:: *)
+(*FromContinuedFractionExpand@ContinuedFractionExpandPeriod[Sqrt[x^4+4x^3-6x^2+4x+1],x]//RepeatedTiming*)
+(*FromContinuedFractionExpand@ContinuedFractionExpandPeriod[Sqrt[x^8+2 x^7+7 x^6+6 x^5-x^4-10 x^3-6 x^2+1],x]//Short//RepeatedTiming*)
 
 
 (* ::Section:: *)
@@ -335,6 +394,12 @@ IBP[f_, x_Symbol] := IBP[f, x, x];
 IBP[u_, v_, {x_Symbol, a_, b_}, opts:OptionsPattern[]] := Module[{c, r, optLimit = PassOptions[IBP, Limit, opts]},
     {c, r} = CoefficientSeparation[v*D[u, x], x]; Limit[u*v, x -> b, optLimit] - Limit[u*v, x -> a, optLimit] - c*Inactive[Integrate][r, {x, a, b}]];
 IBP[f_, {x_Symbol, a_, b_}, opts:OptionsPattern[]] := IBP[f, x, {x, a, b}, opts];
+
+
+(* ::Input:: *)
+(*IBP[a x^2+b x+c,Sin[\[Alpha] x],x]//RepeatedTiming*)
+(*IBP[Sin[\[Alpha] Log[x]],{x,0,1}]//RepeatedTiming*)
+(*IBP[Sin[\[Alpha] Log[x]],{x,0,1},Assumptions->\[Alpha]>0]//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
@@ -359,6 +424,15 @@ IBS[f_, {a_, b_}, (ex_) == (et_), x_Symbol, t_Symbol, opts:OptionsPattern[]] /; 
 IBS[f_, {a_, b_}, (x_Symbol) == (et_), t_Symbol, opts:OptionsPattern[]] := IBS[f, {a, b}, x == et, x, t, opts];
 IBS[f_, {a_, b_}, (ex_) == (t_Symbol), x_Symbol, opts:OptionsPattern[]] := IBS[f, {a, b}, ex == t, x, t, opts];
 IBS[f_, {a_, b_}, (ex_) == (et_), opts:OptionsPattern[]] := IBS[f, {a, b}, ex == et, ExpressionPivot[ex], ExpressionPivot[et], opts];
+
+
+(* ::Input:: *)
+(*IBS[x^2,x==Sin[\[Theta]]]//RepeatedTiming*)
+(*IBS[x^2,{0,1},2x==E^t]//RepeatedTiming*)
+(*IBS[1/(1+E^x),E^x==Tan[t]/2]//RepeatedTiming*)
+(*IBS[Sqrt[1-x^4]/(1+x^4),x/Sqrt[1-x^4]==t,Method->GroebnerBasis]//RepeatedTiming*)
+(*IBS[Sqrt[1-x^4]/(1+x^4),x/Sqrt[1-x^4]==t,Method->IntegrateChangeVariables]//RepeatedTiming*)
+(*IBS[(x+5)/ ((x^4+44x+51)^((2/3))),((x-1)(x+3))/(x^4+44x+51)^(2/3)==t^2]//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
@@ -386,6 +460,14 @@ IntegrateCF[(rat_)/Sqrt[rad_], x_Symbol, opts:OptionsPattern[]] /;  !PolynomialQ
        {alg, trans} += ({(-RootReduce[coef*#1])*If[eval, ReplaceAll, IntegrateCFReplace][Log[#2 + #3*Sqrt[r]], x -> 1/(x - y)],
            coef*Sum[Coefficient[#4, x, k]*(x - y)^(g - 1 - k), {k, 0, g - 1}]} & ) @@ IntegrateCFImpl[x^g, r, x, opts]; , {y, PolynomialRoots[deno, x]}];
      alg + IntegrateCF[RootReduce[Collect[trans, x]]/Sqrt[rad], x]];
+
+
+(* ::Input:: *)
+(*IntegrateCF[x/Sqrt[x^4+2x^2+4x+1],x]//RepeatedTiming*)
+(*IntegrateCF[x^3/Sqrt[1-6 x^2-10 x^3-x^4+6 x^5+7 x^6+2 x^7+x^8],x]//Short//RepeatedTiming*)
+(*IntegrateCF[x/(\[Sqrt](x+x^4 Root[-6075 - 405 # - 153 #^2 + #^3& , 2, 0]+x^3 Root[-5400 + 540 # - 90 #^2 + #^3& , 3, 0]+x^2 Root[-351 - 81 # - 9 #^2 + #^3& , 2, 0])),x]//Short//RepeatedTiming*)
+(*IntegrateCF[(x^3+3x^2+9x-1)/(x^3-3x^2-9x-13) 1/Sqrt[x^3+3x-1],x,WorkingPrecision->100,Evaluate->True]//Short//RepeatedTiming*)
+(*IntegrateCF[(3x+2)/(x^3+x^2-3x+1) 1/Sqrt[x+2x^2+2x^4-x^5],x,WorkingPrecision->100]//Short//RepeatedTiming*)
 
 
 (* ::Section:: *)
@@ -416,6 +498,14 @@ IgusaClebschInvariants[poly_, x_Symbol] /; PolynomialQ[poly, x] && 5 <= Exponent
     IgusaClebschI6[poly, x], IgusaClebschI10[poly, x]};
 
 
+(* ::Input:: *)
+(*IgusaClebschInvariants[{*)
+(*(3 x^3+3 x^2+1) (4 x^3+4 x-1),*)
+(*(x^3+420 x-5600) (x^3+42 x^2+1120),*)
+(*x (1-x)(-7744+20247 x-16326 x^2+2527 x^3)*)
+(*},x]//Column//RepeatedTiming*)
+
+
 (* ::Subsection:: *)
 (*EllipticIntegralTransformOrder*)
 
@@ -439,6 +529,20 @@ EllipticIntegralTransformOrder[poly_, x_Symbol] /; PolynomialQ[poly, x] && 5 <= 
           20*r*s^6 - 196*r^2*s^6 + 608*r^3*s^6 - 784*r^4*s^6 + 320*r^5*s^6 + 64*r^6*s^6)*\[Lambda]^6, -16*r^7*(-1 + 2*r)^2*s^5*\[Lambda]^10}], Return[5]]; False];
 
 
+(* ::Input:: *)
+(*EllipticIntegralTransformOrder[{*)
+(*x^5+x,*)
+(*(2-x) (6-x) (-3+x) (-1+x) x,*)
+(*(1+x) (-5+x^2) (-11-4 x+4 x^2),*)
+(*(-5+x^2) (4 x^3+25 x^2+48 x+27),*)
+(*(x^3+420 x-5600) (x^3+42 x^2+1120),*)
+(*(3 x^3+3 x^2+1) (4 x^3+4 x-1),*)
+(*(x-1) (4 x+5) (3 x^3-2 x^2-4 x+4),*)
+(*x (1-x)(-7744+20247 x-16326 x^2+2527 x^3),*)
+(*(x+2) (x^4-4 x^2+2)*)
+(*},x]//RepeatedTiming*)
+
+
 (* ::Section:: *)
 (*Plot*)
 
@@ -458,6 +562,13 @@ FastComplexPlot3D[fn_, {z_Symbol, zmin_, zmax_}, n_Integer, opts:OptionsPattern[
      ticks = Table[{(n*i)/4 + 1, (If[Abs[#1 - Round[#1]] < 0.01, Round[#1], #1] & )[Round[rmin + ((rmax - rmin)/4)*i, 0.01]]}, {i, 0, 4}];
      ListPlot3D[Map[Abs, Transpose[data], {2}], ColorFunction -> If[OptionValue[DiscretePlot], colorfd, colorf], Ticks -> {ticks, ticks, Automatic},
       PassOptions[FastComplexPlot3D, ListPlot3D, opts]]];
+
+
+(* ::Input:: *)
+(*{*)
+(*FastComplexPlot3D[Sin[x],{x,-10-10I,10+10I},30],*)
+(*ComplexPlot3D[Sin[x],{x,-10-10I,10+10I}]*)
+(*}*)
 
 
 End[];
