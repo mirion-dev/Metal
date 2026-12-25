@@ -16,7 +16,7 @@ LeadingCoefficient::usage = "\
 LeadingCoefficient[poly,x] Return the leading coefficient of `poly`.";
 
 PolynomialReverse::usage = "\
-PolynomialReverse[poly,x] \:7ed9\:51fa poly \:7684\:53cd\:5411\:591a\:9879\:5f0f.";
+PolynomialReverse[poly,x] Return the reversed polynomial of `poly`.";
 
 PolynomialRoots::usage = "\
 PolynomialRoots[poly,x] \:8fd4\:56de poly \:7684\:6839.";
@@ -172,7 +172,7 @@ LeadingCoefficient[poly_, x_Symbol] := Coefficient[poly, x, Exponent[poly, x]];
 
 
 PolynomialReverse[poly_, x_Symbol] := FromDigits[CoefficientList[poly, x], x];
-PolynomialReverse[poly_, x_Symbol, n_Integer] := FromDigits[PadRight[CoefficientList[poly, x], n + 1], x];
+PolynomialReverse[poly_, x_Symbol, n_Integer] := FromDigits[CoefficientList[poly, {x}, {n + 1}], x];
 
 
 (* ::Input:: *)
