@@ -127,18 +127,6 @@ PassOptions[from_, to_, opts: OptionsPattern[]] := Sequence @@ FilterRules[{opts
 
 
 (* ::Subsection:: *)
-(*AlgebraicFormQ*)
-
-
-Attributes[AlgebraicFormQ] = {Listable};
-AlgebraicFormQ[expr_, x_Symbol] := Catch[RationalExpressionQ[expr /. Sqrt[a_] :> a /. (a_)^(b_) :> (If[ !FreeQ[b, x], Throw[False]]; a), x]];
-
-
-(* ::Input:: *)
-(*AlgebraicFormQ[{x,1/E^x,((1+x^3)^(1/a)+1)/(1+Sqrt[1+x^3])^b,((1+x^3)^(1/a)+1)/(1+Sqrt[1+x^3])^x},x]//RepeatedTiming*)
-
-
-(* ::Subsection:: *)
 (*ExpressionPivot*)
 
 
@@ -395,10 +383,17 @@ IBP[f_, {x_Symbol, a_, b_}, opts:OptionsPattern[]] := IBP[f, x, {x, a, b}, opts]
 (*IBS*)
 
 
+ibsPreferGroebner[expr_, x_Symbol] := Catch[RationalExpressionQ[expr /. Sqrt[a_] :> a /. (a_)^(b_) :> (If[ !FreeQ[b, x], Throw[False]]; a), x]];
+
+
+(* ::Input:: *)
+(*ibsPreferGroebner[{x,1/E^x,((1+x^3)^(1/a)+1)/(1+Sqrt[1+x^3])^b,((1+x^3)^(1/a)+1)/(1+Sqrt[1+x^3])^x},x]//RepeatedTiming*)
+
+
 Options[IBS] = {Assumptions -> $Assumptions, Method -> Automatic};
 IBS[f_, (ex_) == (et_), x_Symbol, t_Symbol, opts:OptionsPattern[]] /; FreeQ[ex, t] &&  !FreeQ[ex, x] && FreeQ[et, x] &&  !FreeQ[et, t] :=
    Module[{u, result, g, optMethod = OptionValue[Method]},
-    result = If[ex === x, f /. x -> et, If[(optMethod === Automatic && AlgebraicFormQ[ex, x]) || optMethod === GroebnerBasis,
+    result = If[ex === x, f /. x -> et, If[(optMethod === Automatic && ibsPreferGroebner[ex, x]) || optMethod === GroebnerBasis,
           First[SolveValues[Factor[GroebnerBasis[{ex == u, g*D[ex, x] == f}, {x, u}, {x}]] == 0, g]],
           First[IntegrateChangeVariables[Inactive[Integrate][f, x], u, u == ex, PassOptions[IBS, IntegrateChangeVariables, opts]]] /. C[_] -> 0] /. u -> et]*
        D[et, t]; result];
