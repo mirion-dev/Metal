@@ -193,7 +193,9 @@ PolynomialReverse[poly_, n_Integer] := PolynomialReverse[poly, ExpressionMainVar
 
 Options[PolynomialRoots] = {Root -> True};
 
-PolynomialRoots[poly_, x_Symbol, OptionsPattern[]] := Values@Join@ToRules@Roots[poly == 0, x, Cubics -> !OptionValue@Root, Quartics -> !OptionValue@Root];
+PolynomialRoots[poly_, x_Symbol, OptionsPattern[]] := With[{showRoot = OptionValue@Root},
+    Values@Join@ToRules@Roots[poly == 0, x, Cubics -> !showRoot, Quartics -> !showRoot]
+];
 PolynomialRoots[poly_, opts: OptionsPattern[]] := PolynomialRoots[poly, ExpressionMainVariable@poly, opts];
 
 
@@ -223,7 +225,10 @@ PolynomialRootApproximant[poly_] := PolynomialRootApproximant[poly, ExpressionMa
 
 
 Options[ComplexFactor] = {Root -> True};
-ComplexFactor[poly_, x_Symbol, OptionsPattern[]] := LeadingCoefficient[poly, x] Times @@ (x - PolynomialRoots[poly, x, Root -> OptionValue@Root]);
+
+ComplexFactor[poly_, x_Symbol, OptionsPattern[]] := With[{showRoot = OptionValue@Root},
+    LeadingCoefficient[poly, x] Times @@ (x - PolynomialRoots[poly, x, Root -> showRoot])
+];
 ComplexFactor[poly_, opts: OptionsPattern[]] := ComplexFactor[poly, ExpressionMainVariable@poly, opts];
 
 
