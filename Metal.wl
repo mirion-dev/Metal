@@ -10,23 +10,28 @@ ExpressionMainVariable::usage = "\
 ExpressionMainVariable[expr] Return the main variable of `expr`.";
 
 CoefficientSeparation::usage = "\
-CoefficientSeparation[expr,x] Return the coefficient and the remaining of `expr`.";
+CoefficientSeparation[expr,x] Return the coefficient and the remaining of `expr(x)`.
+CoefficientSeparation[expr] Return the coefficient and the remaining of `expr`.";
 
 LeadingCoefficient::usage = "\
-LeadingCoefficient[poly,x] Return the leading coefficient of `poly`.";
+LeadingCoefficient[poly,x] Return the leading coefficient of `poly(x)`.
+LeadingCoefficient[poly] Return the leading coefficient of `poly`.";
 
 PolynomialReverse::usage = "\
-PolynomialReverse[poly,x] Return the reversed polynomial of `poly`.";
+PolynomialReverse[poly,x] Return the reversed polynomial of `poly(x)`.
+PolynomialReverse[poly] Return the reversed polynomial of `poly`.";
 
 PolynomialRoots::usage = "\
-PolynomialRoots[poly,x] Return roots of `poly`.";
+PolynomialRoots[poly,x] Return roots of `poly(x)`.
+PolynomialRoots[poly] Return roots of `poly`.";
 
 PolynomialRootApproximant::usage = "\
-PolynomialRootApproximant[poly,x] Apply root approximation to `poly`.";
+PolynomialRootApproximant[poly,x] Apply root approximation to `poly(x)`.
+PolynomialRootApproximant[poly] Apply root approximation to `poly`.";
 
 ComplexFactor::usage = "\
-ComplexFactor[poly] Return the factorization of `poly` over C.
-ComplexFactor[poly,x] Return the factorization of `poly` with respect to `x` over C.";
+ComplexFactor[poly,x] Return the factorization of `poly(x)` over C.
+ComplexFactor[poly] Return the factorization of `poly` over C.";
 
 RealFactor::usage = "\
 RealFactor[poly] \:7ed9\:51fa poly \:5728\:5b9e\:6570\:57df\:4e0a\:7684\:56e0\:5f0f\:5206\:89e3.
