@@ -10,7 +10,7 @@ ExpressionMainVariable::usage = "\
 ExpressionMainVariable[expr] Return the main variable of `expr`.";
 
 CoefficientSeparation::usage = "\
-CoefficientSeparation[expr,x] \:8fd4\:56de expr \:7cfb\:6570\:548c\:4f59\:4e0b\:90e8\:5206.";
+CoefficientSeparation[expr,x] Return the coefficient and the remaining of `expr`.";
 
 LeadingCoefficient::usage = "\
 LeadingCoefficient[poly,x] Return the leading coefficient of `poly`.";
@@ -135,7 +135,7 @@ ExpressionMainVariable[expr_] := SelectFirst[emvSymbols, !FreeQ[expr, #] &, Firs
 
 
 (* ::Input:: *)
-(*ExpressionMainVariable[{1,a,x,a/(a+x),E^x,Sin[\[Theta]]}]//RepeatedTiming*)
+(*ExpressionMainVariable@{1,a,x,a/(a+x),E^x,Sin[\[Theta]]}//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
@@ -143,8 +143,7 @@ ExpressionMainVariable[expr_] := SelectFirst[emvSymbols, !FreeQ[expr, #] &, Firs
 
 
 Attributes[CoefficientSeparation] = {Listable};
-CoefficientSeparation[expr_, x_Symbol] /; FreeQ[expr, x] := {expr, 1};
-CoefficientSeparation[expr_, x_Symbol] := Replace[expr, Longest[c_.]*(r_) /; FreeQ[c, x] -> {c, r}];
+CoefficientSeparation[expr_, x_Symbol] := If[FreeQ[expr, x], {expr, 1}, Replace[expr, Longest@c_. r_ /; FreeQ[c, x] :> {c, r}]];
 
 
 (* ::Input:: *)
