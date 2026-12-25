@@ -223,7 +223,7 @@ ComplexFactor[poly_, opts: OptionsPattern[]] := ComplexFactor[poly, ExpressionMa
 
 
 (* ::Input:: *)
-(*ComplexFactor[#,x]&/@{1,2x-1,3x^2-4,x^3-x+1,2x^4-x+1}//RepeatedTiming*)
+(*ComplexFactor[#,x]&/@{1,2x-1,3x^2-4,x^3-x+1,2x^4-x+1}//Column//RepeatedTiming*)
 (*ComplexFactor[x^3-x+1,Root->False]*)
 
 
