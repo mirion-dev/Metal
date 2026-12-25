@@ -4,10 +4,10 @@ BeginPackage["Metal`"];
 
 
 PassOptions::usage = "\
-PassOptions[from,to,opts] \:5728 from \:548c to \:95f4\:4f20\:9012 opts.";
+PassOptions[from,to,opts] Pass `opts` from `from` to `to`.";
 
-AlgebraicExpressionQ::usage = "\
-AlgebraicExpressionQ[expr,x] \:8fd4\:56de expr \:662f\:5426\:4e3a\:4ee3\:6570\:8868\:8fbe\:5f0f.";
+AlgebraicFormQ::usage = "\
+AlgebraicFormQ[expr,x] Return if `expr` is in algebraic form.";
 
 ExpressionPivot::usage = "\
 ExpressionPivot[expr] \:8fd4\:56de expr \:4e2d\:9996\:4e2a\:975e\:6570\:503c\:7b26\:53f7.";
@@ -15,9 +15,8 @@ ExpressionPivot[expr] \:8fd4\:56de expr \:4e2d\:9996\:4e2a\:975e\:6570\:503c\:7b
 CoefficientSeparation::usage = "\
 CoefficientSeparation[expr,x] \:8fd4\:56de expr \:7cfb\:6570\:548c\:4f59\:4e0b\:90e8\:5206.";
 
-FirstCoefficient::usage = "\
-FirstCoefficient[poly,x] \:8fd4\:56de poly \:6700\:9ad8\:6b21\:9879\:7684\:7cfb\:6570.";
-(* \:51fa\:4e8e\:6027\:80fd\:8003\:8651\:672a\:7ea6\:675f\:53c2\:6570 *)
+LeadingCoefficient::usage = "\
+LeadingCoefficient[poly,x] Return the leading coefficient of `poly`.";
 
 PolynomialReverse::usage = "\
 PolynomialReverse[poly,x] \:7ed9\:51fa poly \:7684\:53cd\:5411\:591a\:9879\:5f0f.";
@@ -171,15 +170,15 @@ CoefficientSeparation[expr_, x_Symbol] := Replace[expr, Longest[c_.]*(r_) /; Fre
 
 
 (* ::Subsection:: *)
-(*FirstCoefficient*)
+(*LeadingCoefficient*)
 
 
-Attributes[FirstCoefficient] = {Listable};
-FirstCoefficient[poly_, x_Symbol] := Coefficient[poly, x, Exponent[poly, x]];
+Attributes[LeadingCoefficient] = {Listable};
+LeadingCoefficient[poly_, x_Symbol] := Coefficient[poly, x, Exponent[poly, x]];
 
 
 (* ::Input:: *)
-(*FirstCoefficient[{1,3x^3-x^2+1,-(1/4) x^2+1},x]//RepeatedTiming*)
+(*LeadingCoefficient[{1,3x^3-x^2+1,-1/4 x^2+1},x]//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
@@ -229,7 +228,7 @@ PolynomialRootApproximant[poly_, x_Symbol] /; PolynomialQ[poly, x] := FromDigits
 Attributes[ComplexFactor] = {Listable};
 Options[ComplexFactor] = Options[PolynomialRoots];
 ComplexFactor[poly_, x_Symbol, opts:OptionsPattern[]] /; PolynomialQ[poly, x] :=
-   FirstCoefficient[poly, x]*Times @@ (x - PolynomialRoots[poly, x, PassOptions[ComplexFactor, PolynomialRoots, opts]]);
+   LeadingCoefficient[poly, x]*Times @@ (x - PolynomialRoots[poly, x, PassOptions[ComplexFactor, PolynomialRoots, opts]]);
 ComplexFactor[poly_, opts:OptionsPattern[]] := ComplexFactor[poly, ExpressionPivot[poly], opts];
 
 
@@ -243,7 +242,7 @@ ComplexFactor[poly_, opts:OptionsPattern[]] := ComplexFactor[poly, ExpressionPiv
 
 Attributes[RealFactor] = {Listable};
 Options[RealFactor] = {WorkingPrecision -> 100};
-RealFactor[poly_, x_Symbol, OptionsPattern[]] /; PolynomialQ[poly, x] := FirstCoefficient[poly, x]*
+RealFactor[poly_, x_Symbol, OptionsPattern[]] /; PolynomialQ[poly, x] := LeadingCoefficient[poly, x]*
     Product[ToRadicals[If[Element[r, Reals], x - r, PolynomialRootApproximant[N[(x - Re[r])^2 + Im[r]^2, OptionValue[WorkingPrecision]], x]]],
      {r, DeleteDuplicates[PolynomialRoots[poly, x], N[Conjugate[#1] == #2] & ]}];
 RealFactor[poly_, opts:OptionsPattern[]] := RealFactor[poly, ExpressionPivot[poly], opts];
@@ -483,7 +482,7 @@ IgusaClebschI6[poly_, x_Symbol] := Module[{a0, a1, a2, a3, a4, a5, a6}, {a0, a1,
        48*a0^2*a4^3*a6 - 308*a1*a2^3*a5*a6 + 930*a1^2*a2*a3*a5*a6 + 438*a0*a2^2*a3*a5*a6 - 909*a0*a1*a3^2*a5*a6 - 800*a1^3*a4*a5*a6 - 1736*a0*a1*a2*a4*a5*a6 -
        1530*a0^2*a3*a4*a5*a6 + 1120*a0*a1^2*a5^2*a6 + 9300*a0^2*a2*a5^2*a6 + 450*a1^2*a2^2*a6^2 + 48*a0*a2^3*a6^2 - 1125*a1^3*a3*a6^2 - 1530*a0*a1*a2*a3*a6^2 +
        5022*a0^2*a3^2*a6^2 + 9300*a0*a1^2*a4*a6^2 - 10332*a0^2*a2*a4*a6^2 - 29970*a0^2*a1*a5*a6^2 + 59940*a0^3*a6^3)];
-IgusaClebschI10[poly_, x_Symbol] := If[Exponent[poly, x] == 5, FirstCoefficient[poly, x]^2, 1]*Discriminant[poly, x];
+IgusaClebschI10[poly_, x_Symbol] := If[Exponent[poly, x] == 5, LeadingCoefficient[poly, x]^2, 1]*Discriminant[poly, x];
 Attributes[IgusaClebschInvariants] = {Listable};
 IgusaClebschInvariants[poly_, x_Symbol] /; PolynomialQ[poly, x] && 5 <= Exponent[poly, x] <= 6 := {IgusaClebschI2[poly, x], IgusaClebschI4[poly, x],
     IgusaClebschI6[poly, x], IgusaClebschI10[poly, x]};
