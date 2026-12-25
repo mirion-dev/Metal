@@ -25,8 +25,8 @@ PolynomialRootApproximant::usage = "\
 PolynomialRootApproximant[poly,x] Apply root approximation to `poly`.";
 
 ComplexFactor::usage = "\
-ComplexFactor[poly] \:7ed9\:51fa poly \:5728\:590d\:6570\:57df\:4e0a\:7684\:56e0\:5f0f\:5206\:89e3.
-ComplexFactor[poly,x] \:7ed9\:51fa poly \:5173\:4e8e x \:5728\:590d\:6570\:57df\:4e0a\:7684\:56e0\:5f0f\:5206\:89e3.";
+ComplexFactor[poly] Return the factorization of `poly` over C.
+ComplexFactor[poly,x] Return the factorization of `poly` with respect to `x` over C.";
 
 RealFactor::usage = "\
 RealFactor[poly] \:7ed9\:51fa poly \:5728\:5b9e\:6570\:57df\:4e0a\:7684\:56e0\:5f0f\:5206\:89e3.
@@ -217,14 +217,14 @@ PolynomialRootApproximant[poly_] := PolynomialRootApproximant[poly, ExpressionMa
 (*ComplexFactor*)
 
 
-Options[ComplexFactor] = Options[PolynomialRoots];
-ComplexFactor[poly_, x_Symbol, opts:OptionsPattern[]] :=
-   LeadingCoefficient[poly, x]*Times @@ (x - PolynomialRoots[poly, x, PassOptions[ComplexFactor, PolynomialRoots, opts]]);
-ComplexFactor[poly_, opts:OptionsPattern[]] := ComplexFactor[poly, ExpressionMainVariable[poly], opts];
+Options[ComplexFactor] = {Root -> True};
+ComplexFactor[poly_, x_Symbol, OptionsPattern[]] := LeadingCoefficient[poly, x] Times @@ (x - PolynomialRoots[poly, x, Root -> OptionValue@Root]);
+ComplexFactor[poly_, opts: OptionsPattern[]] := ComplexFactor[poly, ExpressionMainVariable@poly, opts];
 
 
 (* ::Input:: *)
-(*ComplexFactor[{1,2x-1,3x^2-4,x^3-x+1,2x^4-x+1}]//RepeatedTiming*)
+(*ComplexFactor[#,x]&/@{1,2x-1,3x^2-4,x^3-x+1,2x^4-x+1}//RepeatedTiming*)
+(*ComplexFactor[x^3-x+1,Root->False]*)
 
 
 (* ::Subsection:: *)
