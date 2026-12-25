@@ -34,8 +34,8 @@ ComplexFactor[poly,x] Return the factorization of `poly(x)` over C.
 ComplexFactor[poly] Return the factorization of `poly` over C.";
 
 RealFactor::usage = "\
-RealFactor[poly] \:7ed9\:51fa poly \:5728\:5b9e\:6570\:57df\:4e0a\:7684\:56e0\:5f0f\:5206\:89e3.
-RealFactor[poly,x] \:7ed9\:51fa poly \:5173\:4e8e x \:5728\:5b9e\:6570\:57df\:4e0a\:7684\:56e0\:5f0f\:5206\:89e3.";
+RealFactor[poly,x] Return the factorization of `poly(x)` over R.
+RealFactor[poly] Return the factorization of `poly` over R.";
 
 PolynomialFit::usage = "\
 PolynomialFit[expr,x,n] \:7ed9\:51fa expr \:7684 n \:6b21\:591a\:9879\:5f0f\:8fd1\:4f3c.";
@@ -241,15 +241,24 @@ ComplexFactor[poly_, opts: OptionsPattern[]] := ComplexFactor[poly, ExpressionMa
 (*RealFactor*)
 
 
-Options[RealFactor] = {WorkingPrecision -> 100};
-RealFactor[poly_, x_Symbol, OptionsPattern[]] := LeadingCoefficient[poly, x]*
-    Product[ToRadicals[If[Element[r, Reals], x - r, PolynomialRootApproximant[N[(x - Re[r])^2 + Im[r]^2, OptionValue[WorkingPrecision]], x]]],
-     {r, DeleteDuplicates[PolynomialRoots[poly, x], N[Conjugate[#1] == #2] & ]}];
-RealFactor[poly_, opts:OptionsPattern[]] := RealFactor[poly, ExpressionMainVariable[poly], opts];
+Options[RealFactor] = {Root -> True, WorkingPrecision -> 100};
+
+RealFactor[poly_, x_Symbol, OptionsPattern[]] := With[
+    {
+        convertRoot = If[OptionValue@Root, Identity, ToRadicals],
+        precision   = OptionValue@WorkingPrecision
+    },
+    LeadingCoefficient[poly, x] Product[
+        convertRoot@If[RealValuedNumericQ@r, x - r, PolynomialRootApproximant[N[(x - Re@r)^2 + Im@r^2, precision], x]],
+        {r, Select[PolynomialRoots[poly, x], Im@# >= 0 &]}
+    ]
+];
+RealFactor[poly_, opts: OptionsPattern[]] := RealFactor[poly, ExpressionMainVariable@poly, opts];
 
 
 (* ::Input:: *)
-(*RealFactor[{1,x-1,x^2+1,x^2-1,x^4-x^2+x-1,x^4+1,x^5-1}]//Column//RepeatedTiming*)
+(*RealFactor[#,x]&/@{1,x-1,x^2+1,x^2-1,x^4-x^2+x-1,x^4+1,x^5-1}//Column//RepeatedTiming*)
+(*RealFactor[x^4-x^2+x-1, Root->False]*)
 
 
 (* ::Section:: *)
