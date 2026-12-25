@@ -186,9 +186,9 @@ PolynomialReverse[poly_, n_Integer] := PolynomialReverse[poly, ExpressionMainVar
 (*PolynomialRoots*)
 
 
-Options[PolynomialRoots] = {Cubics -> False, Quartics -> False};
+Options[PolynomialRoots] = {Root -> True};
 
-PolynomialRoots[poly_, x_Symbol, opts: OptionsPattern[]] := Values@Join@ToRules@Roots[poly == 0, x, PassOptions[PolynomialRoots, Roots, opts]];
+PolynomialRoots[poly_, x_Symbol, OptionsPattern[]] := Values@Join@ToRules@Roots[poly == 0, x, Cubics -> !OptionValue@Root, Quartics -> !OptionValue@Root];
 PolynomialRoots[poly_, opts: OptionsPattern[]] := PolynomialRoots[poly, ExpressionMainVariable@poly, opts];
 
 
