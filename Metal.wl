@@ -130,25 +130,23 @@ PassOptions[from_, to_, opts: OptionsPattern[]] := Sequence @@ FilterRules[{opts
 emvSymbols := Symbol /@ Characters @ "xyztuvw";
 
 
-Attributes[ExpressionMainVariable] = {Listable};
 ExpressionMainVariable[expr_] := SelectFirst[emvSymbols, !FreeQ[expr, #] &, FirstCase[expr, _Symbol? (Not @* NumericQ), Symbol, {-1}]];
 
 
 (* ::Input:: *)
-(*ExpressionMainVariable@{1,a,x,a/(a+x),E^x,Sin[\[Theta]]}//RepeatedTiming*)
+(*ExpressionMainVariable/@{1,a,x,a/(a+x),E^x,Sin[\[Theta]]}//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
 (*CoefficientSeparation*)
 
 
-Attributes[CoefficientSeparation] = {Listable};
 CoefficientSeparation[expr_, x_Symbol] := If[FreeQ[expr, x], {expr, 1}, Replace[expr, Longest@c_. r_ /; FreeQ[c, x] :> {c, r}]];
 
 
 (* ::Input:: *)
-(*CoefficientSeparation[{0,(a+b)/2,2/(a+b),(a+b)/(2x),x,-x},x]//RepeatedTiming*)
-(*CoefficientSeparation[{2a Sin[x]+4a x,2a Sin[x]+4a x//Simplify},x]*)
+(*CoefficientSeparation[#,x]&/@{0,(a+b)/2,2/(a+b),(a+b)/(2x),x,-x}//RepeatedTiming*)
+(*CoefficientSeparation[#,x]&/@{2a Sin[x]+4a x,2a Sin[x]+4a x//Simplify}*)
 
 
 (* ::Section:: *)
@@ -159,12 +157,11 @@ CoefficientSeparation[expr_, x_Symbol] := If[FreeQ[expr, x], {expr, 1}, Replace[
 (*LeadingCoefficient*)
 
 
-Attributes[LeadingCoefficient] = {Listable};
 LeadingCoefficient[poly_, x_Symbol] := Coefficient[poly, x, Exponent[poly, x]];
 
 
 (* ::Input:: *)
-(*LeadingCoefficient[{1,3x^3-x^2+1,-1/4 x^2+1},x]//RepeatedTiming*)
+(*LeadingCoefficient[#,x]&/@{1,3x^3-x^2+1,-1/4 x^2+1}//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
@@ -184,7 +181,6 @@ PolynomialReverse[poly_, x_Symbol, n_Integer] := FromDigits[CoefficientList[poly
 (*PolynomialRoots*)
 
 
-Attributes[PolynomialRoots] = {Listable};
 Options[PolynomialRoots] = {Cubics -> False, Quartics -> False};
 PolynomialRoots[poly_, x_Symbol, opts:OptionsPattern[]] := Last @@@ Join[ToRules[Roots[poly == 0, x, PassOptions[PolynomialRoots, Roots, opts]]]];
 
@@ -198,7 +194,6 @@ PolynomialRoots[poly_, x_Symbol, opts:OptionsPattern[]] := Last @@@ Join[ToRules
 (*PolynomialRootApproximant*)
 
 
-Attributes[PolynomialRootApproximant] = {Listable};
 PolynomialRootApproximant[poly_, x_Symbol] := FromDigits[RootApproximant /@ Reverse[CoefficientList[poly, x]], x];
 
 
@@ -210,7 +205,6 @@ PolynomialRootApproximant[poly_, x_Symbol] := FromDigits[RootApproximant /@ Reve
 (*ComplexFactor*)
 
 
-Attributes[ComplexFactor] = {Listable};
 Options[ComplexFactor] = Options[PolynomialRoots];
 ComplexFactor[poly_, x_Symbol, opts:OptionsPattern[]] :=
    LeadingCoefficient[poly, x]*Times @@ (x - PolynomialRoots[poly, x, PassOptions[ComplexFactor, PolynomialRoots, opts]]);
@@ -225,7 +219,6 @@ ComplexFactor[poly_, opts:OptionsPattern[]] := ComplexFactor[poly, ExpressionMai
 (*RealFactor*)
 
 
-Attributes[RealFactor] = {Listable};
 Options[RealFactor] = {WorkingPrecision -> 100};
 RealFactor[poly_, x_Symbol, OptionsPattern[]] := LeadingCoefficient[poly, x]*
     Product[ToRadicals[If[Element[r, Reals], x - r, PolynomialRootApproximant[N[(x - Re[r])^2 + Im[r]^2, OptionValue[WorkingPrecision]], x]]],
@@ -258,7 +251,6 @@ PolynomialFit[expr_, x_Symbol, n_Integer, OptionsPattern[]] := Module[{func = Op
 (*ApartArcTan*)
 
 
-Attributes[ApartArcTan] = {Listable};
 Options[ApartArcTan] = {GenerateConstant -> True, SimplifyFunction -> (Simplify[FunctionExpand[ComplexExpand[ToRadicals[#1]]]] & )};
 ApartArcTan[expr_, x_Symbol, OptionsPattern[]] /; RationalExpressionQ[expr, x] := Module[{result, re, im, count = 0, poles, sample, c = {}},
     result = Sum[{re, im} = ReIm[r]; count += Sign[im]; ArcTan[OptionValue[SimplifyFunction][(x - re)/im]],
@@ -280,7 +272,6 @@ ApartArcTan[expr_, opts:OptionsPattern[]] := ApartArcTan[expr, ExpressionMainVar
 (*ComplexApart*)
 
 
-Attributes[ComplexApart] = {Listable};
 Options[ComplexApart] = Options[ComplexFactor];
 ComplexApart[expr_, x_Symbol, opts:OptionsPattern[]] /; RationalExpressionQ[expr, x] :=
    (Apart[#1/ComplexFactor[#2, x, PassOptions[ComplexFactor, ComplexApart, opts]], x] & ) @@ NumeratorDenominator[Together[expr]];
@@ -295,7 +286,6 @@ ComplexApart[poly_, opts:OptionsPattern[]] := ComplexApart[poly, ExpressionMainV
 (*RealApart*)
 
 
-Attributes[RealApart] = {Listable};
 Options[RealApart] = Options[RealFactor];
 RealApart[expr_, x_Symbol, opts:OptionsPattern[]] /; RationalExpressionQ[expr, x] :=
    (Apart[#1/RealFactor[#2, x, PassOptions[RealApart, RealFactor, opts]], x] & ) @@ NumeratorDenominator[Together[expr]];
@@ -475,7 +465,6 @@ IgusaClebschI6[poly_, x_Symbol] := Module[{a0, a1, a2, a3, a4, a5, a6}, {a0, a1,
        1530*a0^2*a3*a4*a5*a6 + 1120*a0*a1^2*a5^2*a6 + 9300*a0^2*a2*a5^2*a6 + 450*a1^2*a2^2*a6^2 + 48*a0*a2^3*a6^2 - 1125*a1^3*a3*a6^2 - 1530*a0*a1*a2*a3*a6^2 +
        5022*a0^2*a3^2*a6^2 + 9300*a0*a1^2*a4*a6^2 - 10332*a0^2*a2*a4*a6^2 - 29970*a0^2*a1*a5*a6^2 + 59940*a0^3*a6^3)];
 IgusaClebschI10[poly_, x_Symbol] := If[Exponent[poly, x] == 5, LeadingCoefficient[poly, x]^2, 1]*Discriminant[poly, x];
-Attributes[IgusaClebschInvariants] = {Listable};
 IgusaClebschInvariants[poly_, x_Symbol] /; PolynomialQ[poly, x] && 5 <= Exponent[poly, x] <= 6 := {IgusaClebschI2[poly, x], IgusaClebschI4[poly, x],
     IgusaClebschI6[poly, x], IgusaClebschI10[poly, x]};
 
@@ -492,7 +481,6 @@ IgusaClebschInvariants[poly_, x_Symbol] /; PolynomialQ[poly, x] && 5 <= Exponent
 (*EllipticIntegralTransformOrder*)
 
 
-Attributes[EllipticIntegralTransformOrder] = {Listable};
 EllipticIntegralTransformOrder[poly_, x_Symbol] /; PolynomialQ[poly, x] && 5 <= Exponent[poly, x] <= 6 :=
    Module[{inv, solvable, r, s, \[Lambda]}, inv = IgusaClebschInvariants[poly, x]; solvable[equ_] := Length[NSolveValues[inv == equ, {r, s, \[Lambda]}, MaxRoots -> 1]] =!= 0;
      If[solvable[{((8*(r + 3*s))/r)*\[Lambda]^2, -4*(-1 + 3*r)*\[Lambda]^4, (-((4*(-2*r + 5*r^2 - 8*s + 6*r*s))/r))*\[Lambda]^6, 4*r*s*\[Lambda]^10}], Return[2]];
