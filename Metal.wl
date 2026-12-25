@@ -185,8 +185,8 @@ LeadingCoefficient[poly_, x_Symbol] := Coefficient[poly, x, Exponent[poly, x]];
 (*PolynomialReverse*)
 
 
-PolynomialReverse[poly_, x_Symbol] /; PolynomialQ[poly, x] := FromDigits[CoefficientList[poly, x], x];
-PolynomialReverse[poly_, x_Symbol, n_Integer] /; PolynomialQ[poly, x] := FromDigits[PadRight[CoefficientList[poly, x], n + 1], x];
+PolynomialReverse[poly_, x_Symbol] := FromDigits[CoefficientList[poly, x], x];
+PolynomialReverse[poly_, x_Symbol, n_Integer] := FromDigits[PadRight[CoefficientList[poly, x], n + 1], x];
 
 
 (* ::Input:: *)
@@ -200,8 +200,7 @@ PolynomialReverse[poly_, x_Symbol, n_Integer] /; PolynomialQ[poly, x] := FromDig
 
 Attributes[PolynomialRoots] = {Listable};
 Options[PolynomialRoots] = {Cubics -> False, Quartics -> False};
-PolynomialRoots[poly_, x_Symbol, opts:OptionsPattern[]] /; PolynomialQ[poly, x] :=
-   Last @@@ Join[ToRules[Roots[poly == 0, x, PassOptions[PolynomialRoots, Roots, opts]]]];
+PolynomialRoots[poly_, x_Symbol, opts:OptionsPattern[]] := Last @@@ Join[ToRules[Roots[poly == 0, x, PassOptions[PolynomialRoots, Roots, opts]]]];
 
 
 (* ::Input:: *)
@@ -214,7 +213,7 @@ PolynomialRoots[poly_, x_Symbol, opts:OptionsPattern[]] /; PolynomialQ[poly, x] 
 
 
 Attributes[PolynomialRootApproximant] = {Listable};
-PolynomialRootApproximant[poly_, x_Symbol] /; PolynomialQ[poly, x] := FromDigits[RootApproximant /@ Reverse[CoefficientList[poly, x]], x];
+PolynomialRootApproximant[poly_, x_Symbol] := FromDigits[RootApproximant /@ Reverse[CoefficientList[poly, x]], x];
 
 
 (* ::Input:: *)
@@ -227,7 +226,7 @@ PolynomialRootApproximant[poly_, x_Symbol] /; PolynomialQ[poly, x] := FromDigits
 
 Attributes[ComplexFactor] = {Listable};
 Options[ComplexFactor] = Options[PolynomialRoots];
-ComplexFactor[poly_, x_Symbol, opts:OptionsPattern[]] /; PolynomialQ[poly, x] :=
+ComplexFactor[poly_, x_Symbol, opts:OptionsPattern[]] :=
    LeadingCoefficient[poly, x]*Times @@ (x - PolynomialRoots[poly, x, PassOptions[ComplexFactor, PolynomialRoots, opts]]);
 ComplexFactor[poly_, opts:OptionsPattern[]] := ComplexFactor[poly, ExpressionPivot[poly], opts];
 
@@ -242,7 +241,7 @@ ComplexFactor[poly_, opts:OptionsPattern[]] := ComplexFactor[poly, ExpressionPiv
 
 Attributes[RealFactor] = {Listable};
 Options[RealFactor] = {WorkingPrecision -> 100};
-RealFactor[poly_, x_Symbol, OptionsPattern[]] /; PolynomialQ[poly, x] := LeadingCoefficient[poly, x]*
+RealFactor[poly_, x_Symbol, OptionsPattern[]] := LeadingCoefficient[poly, x]*
     Product[ToRadicals[If[Element[r, Reals], x - r, PolynomialRootApproximant[N[(x - Re[r])^2 + Im[r]^2, OptionValue[WorkingPrecision]], x]]],
      {r, DeleteDuplicates[PolynomialRoots[poly, x], N[Conjugate[#1] == #2] & ]}];
 RealFactor[poly_, opts:OptionsPattern[]] := RealFactor[poly, ExpressionPivot[poly], opts];
