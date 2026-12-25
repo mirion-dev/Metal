@@ -6,11 +6,8 @@ BeginPackage["Metal`"];
 PassOptions::usage = "\
 PassOptions[from,to,opts] Pass `opts` from `from` to `to`.";
 
-AlgebraicFormQ::usage = "\
-AlgebraicFormQ[expr,x] Return if `expr` is in algebraic form.";
-
-ExpressionPivot::usage = "\
-ExpressionPivot[expr] \:8fd4\:56de expr \:4e2d\:9996\:4e2a\:975e\:6570\:503c\:7b26\:53f7.";
+ExpressionMainVariable::usage = "\
+ExpressionMainVariable[expr] Return the main variable of `expr`.";
 
 CoefficientSeparation::usage = "\
 CoefficientSeparation[expr,x] \:8fd4\:56de expr \:7cfb\:6570\:548c\:4f59\:4e0b\:90e8\:5206.";
@@ -127,16 +124,18 @@ PassOptions[from_, to_, opts: OptionsPattern[]] := Sequence @@ FilterRules[{opts
 
 
 (* ::Subsection:: *)
-(*ExpressionPivot*)
+(*ExpressionMainVariable*)
 
 
-Attributes[ExpressionPivot] = {Listable};
-ExpressionPivotSymbolList = {Symbol["x"], Symbol["y"], Symbol["z"], Symbol["u"], Symbol["v"], Symbol["w"], Symbol["t"]};
-ExpressionPivot[expr_] := Catch[Do[If[ !FreeQ[expr, i], Throw[i]], {i, ExpressionPivotSymbolList}]; FirstCase[expr, _Symbol?( !NumericQ[#1] & ), Symbol, {-1}]];
+emvSymbols := Symbol /@ Characters @ "xyztuvw";
+
+
+Attributes[ExpressionMainVariable] = {Listable};
+ExpressionMainVariable[expr_] := SelectFirst[emvSymbols, !FreeQ[expr, #] &, FirstCase[expr, _Symbol? (Not @* NumericQ), Symbol, {-1}]];
 
 
 (* ::Input:: *)
-(*ExpressionPivot[{1,a,x,a/(a+x),E^x,Sin[\[Theta]]}]//RepeatedTiming*)
+(*ExpressionMainVariable[{1,a,x,a/(a+x),E^x,Sin[\[Theta]]}]//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
@@ -216,7 +215,7 @@ Attributes[ComplexFactor] = {Listable};
 Options[ComplexFactor] = Options[PolynomialRoots];
 ComplexFactor[poly_, x_Symbol, opts:OptionsPattern[]] :=
    LeadingCoefficient[poly, x]*Times @@ (x - PolynomialRoots[poly, x, PassOptions[ComplexFactor, PolynomialRoots, opts]]);
-ComplexFactor[poly_, opts:OptionsPattern[]] := ComplexFactor[poly, ExpressionPivot[poly], opts];
+ComplexFactor[poly_, opts:OptionsPattern[]] := ComplexFactor[poly, ExpressionMainVariable[poly], opts];
 
 
 (* ::Input:: *)
@@ -232,7 +231,7 @@ Options[RealFactor] = {WorkingPrecision -> 100};
 RealFactor[poly_, x_Symbol, OptionsPattern[]] := LeadingCoefficient[poly, x]*
     Product[ToRadicals[If[Element[r, Reals], x - r, PolynomialRootApproximant[N[(x - Re[r])^2 + Im[r]^2, OptionValue[WorkingPrecision]], x]]],
      {r, DeleteDuplicates[PolynomialRoots[poly, x], N[Conjugate[#1] == #2] & ]}];
-RealFactor[poly_, opts:OptionsPattern[]] := RealFactor[poly, ExpressionPivot[poly], opts];
+RealFactor[poly_, opts:OptionsPattern[]] := RealFactor[poly, ExpressionMainVariable[poly], opts];
 
 
 (* ::Input:: *)
@@ -271,7 +270,7 @@ ApartArcTan[expr_, x_Symbol, OptionsPattern[]] /; RationalExpressionQ[expr, x] :
         sample = (((1/2)*Table[#1[[i]] + #1[[i + 1]], {i, Length[#1] - 1}] & )[Prepend[#1, First[#1] - 1]] & )[N[poles]];
          c = Pi*Round[(1/Pi)*Table[ArcTan[expr] - result /. x -> i, {i, sample}]];
          result += Piecewise[Prepend[Table[{c[[i + 1]], poles[[i]] < x < poles[[i + 1]]}, {i, Length[poles] - 1}], {First[c], x < First[poles]}]]]; ]; result];
-ApartArcTan[expr_, opts:OptionsPattern[]] := ApartArcTan[expr, ExpressionPivot[expr], opts];
+ApartArcTan[expr_, opts:OptionsPattern[]] := ApartArcTan[expr, ExpressionMainVariable[expr], opts];
 
 
 (* ::Input:: *)
@@ -286,7 +285,7 @@ Attributes[ComplexApart] = {Listable};
 Options[ComplexApart] = Options[ComplexFactor];
 ComplexApart[expr_, x_Symbol, opts:OptionsPattern[]] /; RationalExpressionQ[expr, x] :=
    (Apart[#1/ComplexFactor[#2, x, PassOptions[ComplexFactor, ComplexApart, opts]], x] & ) @@ NumeratorDenominator[Together[expr]];
-ComplexApart[poly_, opts:OptionsPattern[]] := ComplexApart[poly, ExpressionPivot[poly], opts];
+ComplexApart[poly_, opts:OptionsPattern[]] := ComplexApart[poly, ExpressionMainVariable[poly], opts];
 
 
 (* ::Input:: *)
@@ -301,7 +300,7 @@ Attributes[RealApart] = {Listable};
 Options[RealApart] = Options[RealFactor];
 RealApart[expr_, x_Symbol, opts:OptionsPattern[]] /; RationalExpressionQ[expr, x] :=
    (Apart[#1/RealFactor[#2, x, PassOptions[RealApart, RealFactor, opts]], x] & ) @@ NumeratorDenominator[Together[expr]];
-RealApart[expr_, opts:OptionsPattern[]] := RealApart[expr, ExpressionPivot[expr], opts];
+RealApart[expr_, opts:OptionsPattern[]] := RealApart[expr, ExpressionMainVariable[expr], opts];
 
 
 (* ::Input:: *)
@@ -399,7 +398,7 @@ IBS[f_, (ex_) == (et_), x_Symbol, t_Symbol, opts:OptionsPattern[]] /; FreeQ[ex, 
        D[et, t]; result];
 IBS[f_, (x_Symbol) == (et_), t_Symbol, opts:OptionsPattern[]] := IBS[f, x == et, x, t, opts];
 IBS[f_, (ex_) == (t_Symbol), x_Symbol, opts:OptionsPattern[]] := IBS[f, ex == t, x, t, opts];
-IBS[f_, (ex_) == (et_), opts:OptionsPattern[]] := IBS[f, ex == et, ExpressionPivot[ex], ExpressionPivot[et], opts];
+IBS[f_, (ex_) == (et_), opts:OptionsPattern[]] := IBS[f, ex == et, ExpressionMainVariable[ex], ExpressionMainVariable[et], opts];
 IBS[f_, {a_, b_}, (ex_) == (et_), x_Symbol, t_Symbol, opts:OptionsPattern[]] /; FreeQ[ex, t] &&  !FreeQ[ex, x] && FreeQ[et, x] &&  !FreeQ[et, t] :=
    Module[{u, temp, result, newA, newB, c, r, optICV = PassOptions[IBS, IntegrateChangeVariables, opts]},
     temp = If[ex === x, Inactive[Integrate][f, {x, a, b}] /. x -> u, IntegrateChangeVariables[Inactive[Integrate][f, {x, a, b}], u, u == ex, optICV]];
@@ -407,7 +406,7 @@ IBS[f_, {a_, b_}, (ex_) == (et_), x_Symbol, t_Symbol, opts:OptionsPattern[]] /; 
      {c, r} = CoefficientSeparation[result, t]; c*Inactive[Integrate][r, {t, newA, newB}]];
 IBS[f_, {a_, b_}, (x_Symbol) == (et_), t_Symbol, opts:OptionsPattern[]] := IBS[f, {a, b}, x == et, x, t, opts];
 IBS[f_, {a_, b_}, (ex_) == (t_Symbol), x_Symbol, opts:OptionsPattern[]] := IBS[f, {a, b}, ex == t, x, t, opts];
-IBS[f_, {a_, b_}, (ex_) == (et_), opts:OptionsPattern[]] := IBS[f, {a, b}, ex == et, ExpressionPivot[ex], ExpressionPivot[et], opts];
+IBS[f_, {a_, b_}, (ex_) == (et_), opts:OptionsPattern[]] := IBS[f, {a, b}, ex == et, ExpressionMainVariable[ex], ExpressionMainVariable[et], opts];
 
 
 (* ::Input:: *)
