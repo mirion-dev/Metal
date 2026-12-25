@@ -142,6 +142,7 @@ ExpressionMainVariable[expr_] := SelectFirst[emvSymbols, !FreeQ[expr, #] &, Firs
 
 
 CoefficientSeparation[expr_, x_Symbol] := If[FreeQ[expr, x], {expr, 1}, Replace[expr, Longest@c_. r_ /; FreeQ[c, x] :> {c, r}]];
+CoefficientSeparation[expr_] := CoefficientSeparation[expr, ExpressionMainVariable@expr];
 
 
 (* ::Input:: *)
@@ -158,6 +159,7 @@ CoefficientSeparation[expr_, x_Symbol] := If[FreeQ[expr, x], {expr, 1}, Replace[
 
 
 LeadingCoefficient[poly_, x_Symbol] := Coefficient[poly, x, Exponent[poly, x]];
+LeadingCoefficient[poly_] := LeadingCoefficient[poly, ExpressionMainVariable@poly];
 
 
 (* ::Input:: *)
@@ -170,6 +172,9 @@ LeadingCoefficient[poly_, x_Symbol] := Coefficient[poly, x, Exponent[poly, x]];
 
 PolynomialReverse[poly_, x_Symbol] := FromDigits[CoefficientList[poly, x], x];
 PolynomialReverse[poly_, x_Symbol, n_Integer] := FromDigits[CoefficientList[poly, {x}, {n + 1}], x];
+
+PolynomialReverse[poly_] := PolynomialReverse[poly, ExpressionMainVariable@poly];
+PolynomialReverse[poly_, n_Integer] := PolynomialReverse[poly, ExpressionMainVariable@poly, n];
 
 
 (* ::Input:: *)
