@@ -19,7 +19,7 @@ PolynomialReverse::usage = "\
 PolynomialReverse[poly,x] Return the reversed polynomial of `poly`.";
 
 PolynomialRoots::usage = "\
-PolynomialRoots[poly,x] \:8fd4\:56de poly \:7684\:6839.";
+PolynomialRoots[poly,x] Return roots of `poly`.";
 
 PolynomialRootApproximant::usage = "\
 PolynomialRootApproximant[poly,x] \:8fd4\:56de poly \:7684\:6839\:8fd1\:4f3c.";
@@ -187,12 +187,14 @@ PolynomialReverse[poly_, n_Integer] := PolynomialReverse[poly, ExpressionMainVar
 
 
 Options[PolynomialRoots] = {Cubics -> False, Quartics -> False};
-PolynomialRoots[poly_, x_Symbol, opts:OptionsPattern[]] := Last @@@ Join[ToRules[Roots[poly == 0, x, PassOptions[PolynomialRoots, Roots, opts]]]];
+
+PolynomialRoots[poly_, x_Symbol, opts: OptionsPattern[]] := Values@Join@ToRules@Roots[poly == 0, x, PassOptions[PolynomialRoots, Roots, opts]];
+PolynomialRoots[poly_, opts: OptionsPattern[]] := PolynomialRoots[poly, ExpressionMainVariable@poly, opts];
 
 
 (* ::Input:: *)
 (*SolveValues[#==0,x,Cubics->False,Quartics->False]&/@{1,x+2(x-1),3x^2-4,x^3-x+1,2x^4-x+1}//Column//RepeatedTiming*)
-(*PolynomialRoots[{1,x+2(x-1),3x^2-4,x^3-x+1,2x^4-x+1},x]//Column//RepeatedTiming*)
+(*PolynomialRoots[#,x]&/@{1,x+2(x-1),3x^2-4,x^3-x+1,2x^4-x+1}//Column//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
