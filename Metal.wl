@@ -6,9 +6,6 @@ BeginPackage["Metal`"];
 PassOptions::usage = "\
 PassOptions[from,to,opts] Pass `opts` from `from` to `to`.";
 
-NumericRootApproximant::usage = "\
-NumericRootApproximant[num] Apply root approximation to `num`.";
-
 ExpressionMainVariable::usage = "\
 ExpressionMainVariable[expr] Return the main variable of `expr`.";
 
@@ -129,29 +126,6 @@ PassOptions[from_, to_, opts: OptionsPattern[]] := Sequence @@ FilterRules[{opts
 
 (* ::Input:: *)
 (*{AspectRatio,Missing}/.{PassOptions[Plot, Plot3D, AspectRatio -> 1,Missing->Indeterminate]}// RepeatedTiming*)
-
-
-(* ::Section:: *)
-(*Numeric*)
-
-
-Options[NumericRootApproximant] = {Root -> True, WorkingPrecision -> MachinePrecision};
-
-NumericRootApproximant[num_, OptionsPattern[]] := With[
-    {
-        convertRoot = If[OptionValue@Root, Identity, ToRadicals],
-        precision   = OptionValue@WorkingPrecision
-    },
-    convertRoot@RootApproximant@If[NumericQ@num, num, N[num, precision]]
-];
-
-
-(* ::Input:: *)
-(*test=q^(1/5) QPochhammer[q,q^5] QPochhammer[q^4,q^5]/(QPochhammer[q^2,q^5] QPochhammer[q^3,q^5])/.q->E^(-2 Pi);*)
-(*FullSimplify@test//RepeatedTiming*)
-(*NumericRootApproximant@test//RepeatedTiming*)
-(*NumericRootApproximant[12.483941188055107971999046060215,Root->False]//RepeatedTiming*)
-(**)
 
 
 (* ::Section:: *)
