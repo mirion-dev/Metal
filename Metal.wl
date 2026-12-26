@@ -48,12 +48,12 @@ ApartArcTan[expr] \:7ed9\:51fa arctan(expr) \:7684\:88c2\:9879.
 ApartArcTan[expr,x] \:7ed9\:51fa arctan(expr) \:5173\:4e8e x \:7684\:88c2\:9879.";
 
 ComplexApart::usage = "\
-ComplexApart[expr] \:7ed9\:51fa expr \:5728\:590d\:6570\:57df\:4e0a\:7684\:88c2\:9879.
-ComplexApart[expr,x] \:7ed9\:51fa expr \:5173\:4e8e x \:5728\:590d\:6570\:57df\:4e0a\:7684\:88c2\:9879.";
+ComplexApart[rat,x] Return the partial fraction decomposition of `rat(x)` over C.
+ComplexApart[rat] Return the partial fraction decomposition of `rat` over C.";
 
 RealApart::usage = "\
-RealApart[expr] \:7ed9\:51fa expr \:5728\:5b9e\:6570\:57df\:4e0a\:7684\:88c2\:9879.
-RealApart[expr,x] \:7ed9\:51fa expr \:5173\:4e8e x \:5728\:5b9e\:6570\:57df\:4e0a\:7684\:88c2\:9879.";
+RealApart[rat,x] Return the partial fraction decomposition of `rat(x)` over R.
+RealApart[rat] Return the partial fraction decomposition of `rat` over R.";
 
 ContinuedFractionExpand::usage = "\
 ContinuedFractionExpand[f,{x,n}] \:7ed9\:51fa\:51fd\:6570 f \:7684\:524d n \:9879\:8fde\:5206\:6570\:5c55\:5f00.";
@@ -204,8 +204,9 @@ PolynomialRoots[poly_, opts: OptionsPattern[]] := PolynomialRoots[poly, Expressi
 
 
 (* ::Input:: *)
-(*SolveValues[#==0,x,Cubics->False,Quartics->False]&/@{1,x+2(x-1),3x^2-4,x^3-x+1,2x^4-x+1}//Column//RepeatedTiming*)
-(*PolynomialRoots[#,x]&/@{1,x+2(x-1),3x^2-4,x^3-x+1,2x^4-x+1}//Column//RepeatedTiming*)
+(*tests={1,x+2(x-1),3x^2-4,x^3-x+1,2x^4-x+1};*)
+(*SolveValues[#==0,x,Cubics->False,Quartics->False]&/@tests//Column//RepeatedTiming*)
+(*PolynomialRoots[#,x]&/@tests//Column//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
@@ -301,7 +302,7 @@ RealFactor[poly_, opts: OptionsPattern[]] := RealFactor[poly, ExpressionMainVari
 
 
 Options[ApartArcTan] = {GenerateConstant -> True, SimplifyFunction -> (Simplify[FunctionExpand[ComplexExpand[ToRadicals[#1]]]] & )};
-ApartArcTan[expr_, x_Symbol, OptionsPattern[]] /; RationalExpressionQ[expr, x] := Module[{result, re, im, count = 0, poles, sample, c = {}},
+ApartArcTan[expr_, x_Symbol, OptionsPattern[]] := Module[{result, re, im, count = 0, poles, sample, c = {}},
     result = Sum[{re, im} = ReIm[r]; count += Sign[im]; ArcTan[OptionValue[SimplifyFunction][(x - re)/im]],
        {r, PolynomialRoots[(#1 - #2*I & ) @@ NumeratorDenominator[Together[expr]], x]}]; If[OptionValue[GenerateConstant],
       result += Block[{nd, deg, ratio}, nd = NumeratorDenominator[Together[expr]]; deg = Exponent[nd, x]; If[Subtract @@ deg < 0, 0,
@@ -321,28 +322,34 @@ ApartArcTan[expr_, opts:OptionsPattern[]] := ApartArcTan[expr, ExpressionMainVar
 (*ComplexApart*)
 
 
-Options[ComplexApart] = Options[ComplexFactor];
-ComplexApart[expr_, x_Symbol, opts:OptionsPattern[]] /; RationalExpressionQ[expr, x] :=
-   (Apart[#1/ComplexFactor[#2, x, PassOptions[ComplexFactor, ComplexApart, opts]], x] & ) @@ NumeratorDenominator[Together[expr]];
-ComplexApart[poly_, opts:OptionsPattern[]] := ComplexApart[poly, ExpressionMainVariable[poly], opts];
+Options[ComplexApart] = Options@ComplexFactor;
+
+ComplexApart[rat_, x_Symbol, opts: OptionsPattern[]] :=
+    Apart[#1 / ComplexFactor[#2, x, PassOptions[ComplexFactor, ComplexApart, opts]] & @@ NumeratorDenominator@Together@rat, x];
+ComplexApart[rat_, opts: OptionsPattern[]] := ComplexApart[rat, ExpressionMainVariable@rat, opts];
 
 
 (* ::Input:: *)
-(*ComplexApart[{1,(x+2)/(2x-1),(4x^4+2x^2-x+1)/(3x^2-4),(x+1)^2/(2 (x^2+1)^2 (x-2)^2)}]//Column//RepeatedTiming*)
+(*tests={1,(x+2)/(2x-1),(4x^4+2x^2-x+1)/(3x^2-4),(x+1)^2/(2 (x^2+1)^2 (x-2)^2)};*)
+(*PartialFractions[#,x]&/@tests//Column//RepeatedTiming*)
+(*ComplexApart[#,x]&/@tests//Column//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
 (*RealApart*)
 
 
-Options[RealApart] = Options[RealFactor];
-RealApart[expr_, x_Symbol, opts:OptionsPattern[]] /; RationalExpressionQ[expr, x] :=
-   (Apart[#1/RealFactor[#2, x, PassOptions[RealApart, RealFactor, opts]], x] & ) @@ NumeratorDenominator[Together[expr]];
-RealApart[expr_, opts:OptionsPattern[]] := RealApart[expr, ExpressionMainVariable[expr], opts];
+Options[RealApart] = Options@RealFactor;
+
+RealApart[rat_, x_Symbol, opts: OptionsPattern[]] :=
+    Apart[#1 / RealFactor[#2, x, PassOptions[RealApart, RealFactor, opts]] & @@ NumeratorDenominator@Together@rat, x];
+RealApart[rat_, opts: OptionsPattern[]] := RealApart[rat, ExpressionMainVariable@rat, opts];
 
 
 (* ::Input:: *)
-(*RealApart[{1,1/(x^4+1),1/(x^2-5),1/(x^4+x^2-1)}]//Column//RepeatedTiming*)
+(*tests={1,1/(x^4+1),1/(x^2-5),1/(x^4+x^2-1)};*)
+(*PartialFractions[#,x,Extension->Reals]&/@tests//Column//RepeatedTiming*)
+(*RealApart[#,x]&/@tests//Column//RepeatedTiming*)
 
 
 (* ::Section:: *)
