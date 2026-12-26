@@ -105,7 +105,7 @@ EllipticIntegralTransformOrder[poly,x] \:8fd4\:56de\:5c06\:4e8f\:683c 2 \:66f2\:
 FastComplexPlot3D::usage = "\
 FastComplexPlot3D[f,{x,xmin,xmax},n] \:751f\:6210\:51fd\:6570 f \:5173\:4e8e x \:7684\:4e09\:7ef4\:590d\:5e73\:9762\:7ed8\:56fe.";
 
-SamplingFunction;
+Sampling;
 GenerateConstant;
 SimplifyFunction;
 
@@ -195,12 +195,8 @@ PolynomialReverse[poly_, n_Integer] := PolynomialReverse[poly, ExpressionMainVar
 (*PolynomialRoots*)
 
 
-Options[PolynomialRoots] = {Root -> True};
-
-PolynomialRoots[poly_, x_Symbol, OptionsPattern[]] := With[{showRoot = OptionValue@Root},
-    Values@Join@ToRules@Roots[poly == 0, x, Cubics -> !showRoot, Quartics -> !showRoot]
-];
-PolynomialRoots[poly_, opts: OptionsPattern[]] := PolynomialRoots[poly, ExpressionMainVariable@poly, opts];
+PolynomialRoots[poly_, x_Symbol] := Values@Join@ToRules@Roots[poly == 0, x, Cubics -> False, Quartics -> False];
+PolynomialRoots[poly_] := PolynomialRoots[poly, ExpressionMainVariable@poly];
 
 
 (* ::Input:: *)
@@ -213,11 +209,8 @@ PolynomialRoots[poly_, opts: OptionsPattern[]] := PolynomialRoots[poly, Expressi
 (*PolynomialRootApproximant*)
 
 
-Options[PolynomialRootApproximant] = Options@NumericRootApproximant;
-
-PolynomialRootApproximant[poly_, x_Symbol, opts: OptionsPattern[]] :=
-    FromDigits[NumericRootApproximant[#, opts]& /@ Reverse@CoefficientList[poly, x], x];
-PolynomialRootApproximant[poly_, opts: OptionsPattern[]] := PolynomialRootApproximant[poly, ExpressionMainVariable@poly, opts];
+PolynomialRootApproximant[poly_, x_Symbol] := FromDigits[RootApproximant@Reverse@CoefficientList[poly, x], x];
+PolynomialRootApproximant[poly_] := PolynomialRootApproximant[poly, ExpressionMainVariable@poly];
 
 
 (* ::Input:: *)
@@ -232,9 +225,9 @@ PolynomialRootApproximant[poly_, opts: OptionsPattern[]] := PolynomialRootApprox
 (*PolynomialFit*)
 
 
-Options[PolynomialFit] = {SamplingFunction -> (RandomReal[{# - 1, #}, WorkingPrecision -> 100] &)};
+Options[PolynomialFit] = {Sampling -> (RandomReal[{# - 1, #}] &)};
 
-PolynomialFit[expr_, x_Symbol, n_Integer, OptionsPattern[]] := With[{func = OptionValue@SamplingFunction},
+PolynomialFit[expr_, x_Symbol, n_Integer, OptionsPattern[]] := With[{func = OptionValue@Sampling},
     InterpolatingPolynomial[Array[(x |-> {x, expr}) @* func, n + 1], x]
 ];
 PolynomialFit[expr_, n_Integer, opts: OptionsPattern[]] := PolynomialFit[expr, ExpressionMainVariable@expr, n, opts];
@@ -256,32 +249,23 @@ PolynomialFit[expr_, n_Integer, opts: OptionsPattern[]] := PolynomialFit[expr, E
 (*ComplexFactor*)
 
 
-Options[ComplexFactor] = {Root -> True};
-
-ComplexFactor[poly_, x_Symbol, OptionsPattern[]] := With[{showRoot = OptionValue@Root},
-    LeadingCoefficient[poly, x] Times @@ (x - PolynomialRoots[poly, x, Root -> showRoot])
-];
-ComplexFactor[poly_, opts: OptionsPattern[]] := ComplexFactor[poly, ExpressionMainVariable@poly, opts];
+ComplexFactor[poly_, x_Symbol] := LeadingCoefficient[poly, x] Times @@ (x - PolynomialRoots[poly, x]);
+ComplexFactor[poly_] := ComplexFactor[poly, ExpressionMainVariable@poly];
 
 
 (* ::Input:: *)
 (*ComplexFactor[#,x]&/@{1,2x-1,3x^2-4,x^3-x+1,2x^4-x+1}//Column//RepeatedTiming*)
-(*ComplexFactor[x^3-x+1,Root->False]*)
 
 
 (* ::Subsection:: *)
 (*RealFactor*)
 
 
-Options[RealFactor] = {Root -> True, WorkingPrecision -> 100};
+Options[RealFactor] = {Simplify -> PolynomialRootApproximant};
 
-RealFactor[poly_, x_Symbol, OptionsPattern[]] := With[
-    {
-        convertRoot = If[OptionValue@Root, Identity, ToRadicals],
-        precision   = OptionValue@WorkingPrecision
-    },
+RealFactor[poly_, x_Symbol, OptionsPattern[]] := With[{simplify = OptionValue@Simplify},
     LeadingCoefficient[poly, x] Product[
-        convertRoot@If[RealValuedNumericQ@r, x - r, PolynomialRootApproximant[N[(x - Re@r)^2 + Im@r^2, precision], x]],
+        If[RealValuedNumericQ@r, x - r, (x - Re@r)^2 + Im@r^2 // simplify],
         {r, Select[PolynomialRoots[poly, x], Im@# >= 0 &]}
     ]
 ];
@@ -290,14 +274,13 @@ RealFactor[poly_, opts: OptionsPattern[]] := RealFactor[poly, ExpressionMainVari
 
 (* ::Input:: *)
 (*RealFactor[#,x]&/@{1,x-1,x^2+1,x^2-1,x^4-x^2+x-1,x^4+1,x^5-1}//Column//RepeatedTiming*)
-(*RealFactor[x^4-x^2+x-1, Root->False]*)
 
 
 (* ::Section:: *)
 (*Rational Function*)
 
 
-(* ::Subsection:: *)
+(* ::Subsection::Closed:: *)
 (*ApartArcTan*)
 
 
@@ -311,7 +294,7 @@ ApartArcTan[expr_, x_Symbol, OptionsPattern[]] := Module[{result, re, im, count 
         sample = (((1/2)*Table[#1[[i]] + #1[[i + 1]], {i, Length[#1] - 1}] & )[Prepend[#1, First[#1] - 1]] & )[N[poles]];
          c = Pi*Round[(1/Pi)*Table[ArcTan[expr] - result /. x -> i, {i, sample}]];
          result += Piecewise[Prepend[Table[{c[[i + 1]], poles[[i]] < x < poles[[i + 1]]}, {i, Length[poles] - 1}], {First[c], x < First[poles]}]]]; ]; result];
-ApartArcTan[expr_, opts:OptionsPattern[]] := ApartArcTan[expr, ExpressionMainVariable[expr], opts];
+ApartArcTan[expr_, opts: OptionsPattern[]] := ApartArcTan[expr, ExpressionMainVariable@expr, opts];
 
 
 (* ::Input:: *)
@@ -322,11 +305,8 @@ ApartArcTan[expr_, opts:OptionsPattern[]] := ApartArcTan[expr, ExpressionMainVar
 (*ComplexApart*)
 
 
-Options[ComplexApart] = Options@ComplexFactor;
-
-ComplexApart[rat_, x_Symbol, opts: OptionsPattern[]] :=
-    Apart[#1 / ComplexFactor[#2, x, PassOptions[ComplexFactor, ComplexApart, opts]] & @@ NumeratorDenominator@Together@rat, x];
-ComplexApart[rat_, opts: OptionsPattern[]] := ComplexApart[rat, ExpressionMainVariable@rat, opts];
+ComplexApart[rat_, x_Symbol] := Apart[#1 / ComplexFactor[#2, x] & @@ NumeratorDenominator@Together@rat, x];
+ComplexApart[rat_] := ComplexApart[rat, ExpressionMainVariable@rat];
 
 
 (* ::Input:: *)
@@ -341,8 +321,7 @@ ComplexApart[rat_, opts: OptionsPattern[]] := ComplexApart[rat, ExpressionMainVa
 
 Options[RealApart] = Options@RealFactor;
 
-RealApart[rat_, x_Symbol, opts: OptionsPattern[]] :=
-    Apart[#1 / RealFactor[#2, x, PassOptions[RealApart, RealFactor, opts]] & @@ NumeratorDenominator@Together@rat, x];
+RealApart[rat_, x_Symbol, opts: OptionsPattern[]] := Apart[#1 / RealFactor[#2, x, opts] & @@ NumeratorDenominator@Together@rat, x];
 RealApart[rat_, opts: OptionsPattern[]] := RealApart[rat, ExpressionMainVariable@rat, opts];
 
 
@@ -352,7 +331,7 @@ RealApart[rat_, opts: OptionsPattern[]] := RealApart[rat, ExpressionMainVariable
 (*RealApart[#,x]&/@tests//Column//RepeatedTiming*)
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Continued Fraction*)
 
 
@@ -401,7 +380,7 @@ FromContinuedFractionExpand[list_List] := Fold[#2 + 1/#1 & , Reverse[list]];
 (*FromContinuedFractionExpand@ContinuedFractionExpandPeriod[Sqrt[x^8+2 x^7+7 x^6+6 x^5-x^4-10 x^3-6 x^2+1],x]//Short//RepeatedTiming*)
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Indefinite Integral*)
 
 
@@ -498,7 +477,7 @@ IntegrateCF[(rat_)/Sqrt[rad_], x_Symbol, opts:OptionsPattern[]] /;  !PolynomialQ
 (*IntegrateCF[(3x+2)/(x^3+x^2-3x+1) 1/Sqrt[x+2x^2+2x^4-x^5],x,WorkingPrecision->100]//Short//RepeatedTiming*)
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Algebraic Curve*)
 
 
@@ -569,7 +548,7 @@ EllipticIntegralTransformOrder[poly_, x_Symbol] /; PolynomialQ[poly, x] && 5 <= 
 (*},x]//RepeatedTiming*)
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Plot*)
 
 
