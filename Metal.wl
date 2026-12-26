@@ -44,8 +44,8 @@ RealFactor[poly,x] Factorize `poly(x)` over R.
 RealFactor[poly] Factorize `poly` over R.";
 
 ApartArcTan::usage = "\
-ApartArcTan[expr] \:7ed9\:51fa arctan(expr) \:7684\:88c2\:9879.
-ApartArcTan[expr,x] \:7ed9\:51fa arctan(expr) \:5173\:4e8e x \:7684\:88c2\:9879.";
+ApartArcTan[rat,x] Decompose arctan(`rat(x)`) into sum(arctan(a x + b)) + c(x).
+ApartArcTan[rat] Decompose arctan(`rat`) into sum(arctan(a x + b)) + c(x).";
 
 ComplexApart::usage = "\
 ComplexApart[rat,x] Return the partial fraction decomposition of `rat(x)` over C.
@@ -105,9 +105,7 @@ EllipticIntegralTransformOrder[poly,x] \:8fd4\:56de\:5c06\:4e8f\:683c 2 \:66f2\:
 FastComplexPlot3D::usage = "\
 FastComplexPlot3D[f,{x,xmin,xmax},n] \:751f\:6210\:51fd\:6570 f \:5173\:4e8e x \:7684\:4e09\:7ef4\:590d\:5e73\:9762\:7ed8\:56fe.";
 
-Sampling;
-GenerateConstant;
-SimplifyFunction;
+Sampling; (* Used by: PolynomialFit *)
 
 
 Begin["`Private`"];
@@ -200,7 +198,7 @@ PolynomialRoots[poly_] := PolynomialRoots[poly, ExpressionMainVariable@poly];
 
 
 (* ::Input:: *)
-(*tests={1,x+2(x-1),3x^2-4,x^3-x+1,2x^4-x+1};*)
+(*tests={1,x^3,x+2(x-1),3x^2-4,x^3-x+1,2x^4-x+1};*)
 (*SolveValues[#==0,x,Cubics->False,Quartics->False]&/@tests//Column//RepeatedTiming*)
 (*PolynomialRoots[#,x]&/@tests//Column//RepeatedTiming*)
 
@@ -227,8 +225,8 @@ PolynomialRootApproximant[poly_] := PolynomialRootApproximant[poly, ExpressionMa
 
 Options[PolynomialFit] = {Sampling -> (RandomReal[{# - 1, #}] &)};
 
-PolynomialFit[expr_, x_Symbol, n_Integer, OptionsPattern[]] := With[{func = OptionValue@Sampling},
-    InterpolatingPolynomial[Array[(x |-> {x, expr}) @* func, n + 1], x]
+PolynomialFit[expr_, x_Symbol, n_Integer, OptionsPattern[]] := With[{sampling = OptionValue@Sampling},
+    InterpolatingPolynomial[Array[(x |-> {x, expr}) @* sampling, n + 1], x]
 ];
 PolynomialFit[expr_, n_Integer, opts: OptionsPattern[]] := PolynomialFit[expr, ExpressionMainVariable@expr, n, opts];
 
@@ -280,25 +278,31 @@ RealFactor[poly_, opts: OptionsPattern[]] := RealFactor[poly, ExpressionMainVari
 (*Rational Function*)
 
 
-(* ::Subsection::Closed:: *)
+(* ::Subsection:: *)
 (*ApartArcTan*)
 
 
-Options[ApartArcTan] = {GenerateConstant -> True, SimplifyFunction -> (Simplify[FunctionExpand[ComplexExpand[ToRadicals[#1]]]] & )};
-ApartArcTan[expr_, x_Symbol, OptionsPattern[]] := Module[{result, re, im, count = 0, poles, sample, c = {}},
-    result = Sum[{re, im} = ReIm[r]; count += Sign[im]; ArcTan[OptionValue[SimplifyFunction][(x - re)/im]],
-       {r, PolynomialRoots[(#1 - #2*I & ) @@ NumeratorDenominator[Together[expr]], x]}]; If[OptionValue[GenerateConstant],
-      result += Block[{nd, deg, ratio}, nd = NumeratorDenominator[Together[expr]]; deg = Exponent[nd, x]; If[Subtract @@ deg < 0, 0,
-            ratio = Divide @@ Coefficient[nd, x, deg]; If[Subtract @@ deg > 0, Sign[ratio]*(Pi/2), ArcTan[ratio]]]] - count*(Pi/2);
-       poles = DeleteDuplicates[SolveValues[Denominator[Together[expr]] == 0, x, Reals]]; If[Length[poles] =!= 0,
-        sample = (((1/2)*Table[#1[[i]] + #1[[i + 1]], {i, Length[#1] - 1}] & )[Prepend[#1, First[#1] - 1]] & )[N[poles]];
-         c = Pi*Round[(1/Pi)*Table[ArcTan[expr] - result /. x -> i, {i, sample}]];
-         result += Piecewise[Prepend[Table[{c[[i + 1]], poles[[i]] < x < poles[[i + 1]]}, {i, Length[poles] - 1}], {First[c], x < First[poles]}]]]; ]; result];
-ApartArcTan[expr_, opts: OptionsPattern[]] := ApartArcTan[expr, ExpressionMainVariable@expr, opts];
+Options[ApartArcTan] = {Simplify -> PolynomialRootApproximant, Constant -> True};
+
+ApartArcTan[rat_, x_Symbol, OptionsPattern[]] := With[
+    {simplify = OptionValue@Simplify, showConstant = OptionValue@Constant, pq = NumeratorDenominator@Together@rat},
+    {p = pq[[1]], q = pq[[2]]},
+    {poly = q + p I, ql = LeadingCoefficient[q, x]},
+    {roots = PolynomialRoots[poly, x]},
+    {re = Re@roots, im = Im@roots},
+    Total[ArcTan @* simplify /@ ((x - re) / im)] + If[showConstant,
+        -Pi / 2 Total@Sign@im + Arg[LeadingCoefficient[poly, x] / ql] + Pi Total@MapIndexed[
+            (-1)^First@#2 Sign[ql (p /. x -> #1)] UnitStep[#1 - x] &,
+            Sort[Keys@Select[Counts@Select[PolynomialRoots[q, x], RealValuedNumericQ], OddQ], Greater]
+        ],
+        0
+    ]
+];
+ApartArcTan[rat_, opts: OptionsPattern[]] := ApartArcTan[rat, ExpressionMainVariable@rat, opts];
 
 
 (* ::Input:: *)
-(*ApartArcTan[{1,x,1/x,2x/(1-x^2),x^2+1,(x+Sqrt[2])/(1-Sqrt[2]x),x+1/x,x^2/(x^4-1)}]//Column//RepeatedTiming*)
+(*ApartArcTan[#,x]&/@{1,x,1/x,2x/(1-x^2),x^2+1,(x+Sqrt[2])/(1-Sqrt[2]x),x+1/x,x^2/(x^4-1)}//Column//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
