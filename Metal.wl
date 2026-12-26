@@ -10,18 +10,18 @@ ExpressionMainVariable::usage = "\
 ExpressionMainVariable[expr] Return the main variable of `expr`.";
 
 CoefficientSeparation::usage = "\
-CoefficientSeparation[expr,x] Return the coefficient and the remaining of `expr(x)`.
-CoefficientSeparation[expr] Return the coefficient and the remaining of `expr`.";
+CoefficientSeparation[expr,x] Separate the coefficient and remaining terms from `expr(x)`.
+CoefficientSeparation[expr] Separate the coefficient and remaining terms from `expr`.";
 
 LeadingCoefficient::usage = "\
 LeadingCoefficient[poly,x] Return the leading coefficient of `poly(x)`.
 LeadingCoefficient[poly] Return the leading coefficient of `poly`.";
 
 PolynomialReverse::usage = "\
-PolynomialReverse[poly,x] Return the reversed polynomial of `poly(x)`.
-PolynomialReverse[poly,x,n] Return the degree `n` reversed polynomial of `poly(x)`.
-PolynomialReverse[poly] Return the reversed polynomial of `poly`.
-PolynomialReverse[poly,n] Return the degree `n` reversed polynomial of `poly`.";
+PolynomialReverse[poly,x] Reverse `poly(x)`.
+PolynomialReverse[poly,x,n] Reverse `poly(x)` as a degree `n` polynomial.
+PolynomialReverse[poly] Reverse `poly`.
+PolynomialReverse[poly,n] Reverse `poly` as a degree `n` polynomial.";
 
 PolynomialRoots::usage = "\
 PolynomialRoots[poly,x] Return roots of `poly(x)`.
@@ -32,16 +32,16 @@ PolynomialRootApproximant[poly,x] Apply root approximation to `poly(x)`.
 PolynomialRootApproximant[poly] Apply root approximation to `poly`.";
 
 PolynomialFit::usage = "\
-PolynomialFit[expr,x,n] Return the degree `n` polynomial fit of `expr(x)`.
-PolynomialFit[expr,n] Return the degree `n` polynomial fit of `expr`.";
+PolynomialFit[expr,x,n] Fit `expr(x)` to a degree `n` polynomial.
+PolynomialFit[expr,n] Fit `expr` to a degree `n` polynomial.";
 
 ComplexFactor::usage = "\
-ComplexFactor[poly,x] Return the factorization of `poly(x)` over C.
-ComplexFactor[poly] Return the factorization of `poly` over C.";
+ComplexFactor[poly,x] Factorize `poly(x)` over C.
+ComplexFactor[poly] Factorize `poly` over C.";
 
 RealFactor::usage = "\
-RealFactor[poly,x] Return the factorization of `poly(x)` over R.
-RealFactor[poly] Return the factorization of `poly` over R.";
+RealFactor[poly,x] Factorize `poly(x)` over R.
+RealFactor[poly] Factorize `poly` over R.";
 
 ApartArcTan::usage = "\
 ApartArcTan[expr] \:7ed9\:51fa arctan(expr) \:7684\:88c2\:9879.
