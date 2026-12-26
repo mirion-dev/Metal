@@ -19,7 +19,9 @@ LeadingCoefficient[poly] Return the leading coefficient of `poly`.";
 
 PolynomialReverse::usage = "\
 PolynomialReverse[poly,x] Return the reversed polynomial of `poly(x)`.
-PolynomialReverse[poly] Return the reversed polynomial of `poly`.";
+PolynomialReverse[poly,x,n] Return the degree `n` reversed polynomial of `poly(x)`.
+PolynomialReverse[poly] Return the reversed polynomial of `poly`.
+PolynomialReverse[poly,n] Return the degree `n` reversed polynomial of `poly`.";
 
 PolynomialRoots::usage = "\
 PolynomialRoots[poly,x] Return roots of `poly(x)`.
