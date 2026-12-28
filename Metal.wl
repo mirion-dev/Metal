@@ -27,13 +27,9 @@ PolynomialRoots::usage = "\
 PolynomialRoots[poly,x] Return roots of `poly(x)`.
 PolynomialRoots[poly] Return roots of `poly`.";
 
-PolynomialRootReduce::usage = "\
-PolynomialRootReduce[poly,x] Apply root reduction to `poly(x)`.
-PolynomialRootReduce[poly] Apply root reduction to `poly`."
-
-PolynomialRootApproximant::usage = "\
-PolynomialRootApproximant[poly,x] Apply root approximation to `poly(x)`.
-PolynomialRootApproximant[poly] Apply root approximation to `poly`.";
+PolynomialMap::usage = "\
+PolynomialMap[f,x] Return a function that applies `f` to each coefficient of a polynomial with respect to `x`.
+PolynomialMap[f] Return a function that applies `f` to each coefficient of a polynomial.";
 
 PolynomialFit::usage = "\
 PolynomialFit[expr,x,n] Fit `expr(x)` to a degree `n` polynomial.
@@ -194,6 +190,29 @@ PolynomialReverse[poly_, n_Integer] := PolynomialReverse[poly, ExpressionMainVar
 
 
 (* ::Subsection:: *)
+(*PolynomialMap*)
+
+
+PolynomialMap[f_, x_Symbol] := Collect[#, x, f] &;
+PolynomialMap[f_] := Collect[#, ExpressionMainVariable@#, f] &;
+
+
+(* ::Input:: *)
+(*PolynomialMap[RootReduce,x]/@{*)
+(*1,*)
+(*(-Root[549755813888 - 8589934592 # - 801749598208 #^2 + 296667316224 #^3 + 5107720192 #^4 - 3207296 #^5 + #^6& , 1, 0])^(1/7) (-Root[1 + 3207296 # + 5107720192 #^2 - 296667316224 #^3 - 801749598208 #^4 + 8589934592 #^5 + 549755813888 #^6& , 2, 0])^(1/7)+*)
+(*(Re[#]^2+Im[#]^2&)@Root[1 - # + #^3& , 3, 0]x+*)
+(*(Re[#]/Im[#]&)@Root[{1 + #^2& , 1 + # #2 + # #2^4& }, {2, 1}]x^2*)
+(*}//RepeatedTiming*)
+(*PolynomialMap@RootApproximant/@{*)
+(*1,*)
+(*12.483941188055107971999046060215,*)
+(*0.000445118340937564316180999294+0.031347189326856089383908974909x+0.336587278251656088337740136033x^2+x^3,*)
+(*0.065948323572034933772224752518 x^2 + x - 0.158443195262402458452935338170*)
+(*}//RepeatedTiming*)
+
+
+(* ::Subsection:: *)
 (*PolynomialRoots*)
 
 
@@ -205,38 +224,6 @@ PolynomialRoots[poly_] := PolynomialRoots[poly, ExpressionMainVariable@poly];
 (*tests={1,x^3,x+2(x-1),3x^2-4,x^3-x+1,2x^4-x+1};*)
 (*SolveValues[#==0,x,Cubics->False,Quartics->False]&/@tests//Column//RepeatedTiming*)
 (*PolynomialRoots[#,x]&/@tests//Column//RepeatedTiming*)
-
-
-(* ::Subsection:: *)
-(*PolynomialRootReduce*)
-
-
-PolynomialRootReduce[poly_, x_Symbol] := FromDigits[RootReduce /@ Reverse@CoefficientList[poly, x], x];
-PolynomialRootReduce[poly_] := PolynomialRootReduce[poly, ExpressionMainVariable@poly];
-
-
-(* ::Input:: *)
-(*PolynomialRootReduce[#,x]&/@{(-Root[549755813888 - 8589934592 # - 801749598208 #^2 + 296667316224 #^3 + 5107720192 #^4 - 3207296 #^5 + #^6& , 1, 0])^(1/7) (-Root[1 + 3207296 # + 5107720192 #^2 - 296667316224 #^3 - 801749598208 #^4 + 8589934592 #^5 + 549755813888 #^6& , 2, 0])^(1/7),Im[Root[1 - # + #^3& , 3, 0]]^2+Re[Root[1 - # + #^3& , 3, 0]]^2,Re[Root[{1 + #^2& , 1 + # #2 + # #2^4& }, {2, 1}]]/Im[Root[{1 + #^2& , 1 + # #2 + # #2^4& }, {2, 1}]]}//RepeatedTiming*)
-
-
-(* ::Subsection:: *)
-(*PolynomialRootApproximant*)
-
-
-Options[PolynomialRootApproximant] = {WorkingPrecision -> MachinePrecision};
-
-PolynomialRootApproximant[poly_, x_Symbol, OptionsPattern[]] := With[{precision = OptionValue@WorkingPrecision},
-    FromDigits[RootApproximant@N[#, precision] & /@ Reverse@CoefficientList[poly, x], x]
-];
-PolynomialRootApproximant[poly_, opts: OptionsPattern[]] := PolynomialRootApproximant[poly, ExpressionMainVariable@poly, opts];
-
-
-(* ::Input:: *)
-(*PolynomialRootApproximant[#,x]&/@{*)
-(*12.483941188055107971999046060215,*)
-(*0.000445118340937564316180999294+0.031347189326856089383908974909x+0.336587278251656088337740136033x^2+x^3,*)
-(*0.065948323572034933772224752518 x^2 + x - 0.158443195262402458452935338170*)
-(*}//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
@@ -279,7 +266,7 @@ ComplexFactor[poly_] := ComplexFactor[poly, ExpressionMainVariable@poly];
 (*RealFactor*)
 
 
-Options[RealFactor] = {Simplify -> PolynomialRootReduce};
+Options[RealFactor] = {Simplify -> PolynomialMap@RootReduce};
 
 RealFactor[poly_, x_Symbol, OptionsPattern[]] := With[{simplify = OptionValue@Simplify},
     LeadingCoefficient[poly, x] Product[
@@ -302,7 +289,7 @@ RealFactor[poly_, opts: OptionsPattern[]] := RealFactor[poly, ExpressionMainVari
 (*ApartArcTan*)
 
 
-Options[ApartArcTan] = {Simplify -> PolynomialRootReduce, Constant -> True};
+Options[ApartArcTan] = {Simplify -> PolynomialMap@RootReduce, Constant -> True};
 
 ApartArcTan[rat_, x_Symbol, OptionsPattern[]] := With[
     {simplify = OptionValue@Simplify, showConstant = OptionValue@Constant, pq = NumeratorDenominator@Together@rat},
@@ -479,7 +466,7 @@ IntegrateCFImpl[poly_, rad_, x_, opts:OptionsPattern[]] := Module[{prec = Option
     If[prec === Automatic, prec = If[FreeQ[{poly, rad}, Root], Infinity, 100]]; r = N[rad, prec]; g = Exponent[r, x]/2 - 1;
      {p, q} = NumeratorDenominator[Together[FromContinuedFractionExpand[ContinuedFractionExpandPeriod[Sqrt[r], x, opts1]]]];
      alg = If[prec === Infinity, Cancel, PolynomialFit[#1, x, g, opts2] & ][D[p, x]/q]; coef = Coefficient[poly, x, g]/Coefficient[alg, x, g];
-     If[prec === Infinity, Simplify, PolynomialRootApproximant[#1, x] & ][{coef, p, q, poly - coef*alg}]];
+     If[prec === Infinity, Simplify, PolynomialMap[RootApproximant][#1, x] & ][{coef, p, q, poly - coef*alg}]];
 IntegrateCF[0, x_Symbol] := 0;
 IntegrateCF[(poly_)/Sqrt[rad_], x_Symbol, opts:OptionsPattern[]] /; PolynomialQ[poly, x] && PolynomialQ[rad, x] && SquareFreeQ[rad, x] :=
    Module[{n, g}, n = Exponent[rad, x]; g = n/2 - 1; (#1*Log[#2 + #3*Sqrt[rad]] + IntegrateCF[#4/Sqrt[rad], x] & ) @@ IntegrateCFImpl[poly, rad, x, opts] /;
