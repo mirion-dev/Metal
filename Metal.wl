@@ -4,14 +4,14 @@ BeginPackage["Metal`"];
 
 
 PassOptions::usage = "\
-PassOptions[from,to,opts] Pass `opts` from `from` to `to`.";
+PassOptions[from,to,opts] Pass `opts` from `from` to `to`."; (* May be removed *)
 
 ExpressionMainVariable::usage = "\
 ExpressionMainVariable[expr] Return the main variable of `expr`.";
 
 CoefficientSeparation::usage = "\
 CoefficientSeparation[expr,x] Separate the coefficient and remaining terms from `expr(x)`.
-CoefficientSeparation[expr] Separate the coefficient and remaining terms from `expr`.";
+CoefficientSeparation[expr] Separate the coefficient and remaining terms from `expr`."; (* May be removed *)
 
 LeadingCoefficient::usage = "\
 LeadingCoefficient[poly,x] Return the leading coefficient of `poly(x)`.
@@ -21,7 +21,7 @@ PolynomialReverse::usage = "\
 PolynomialReverse[poly,x] Reverse `poly(x)`.
 PolynomialReverse[poly,x,n] Reverse `poly(x)` as a degree `n` polynomial.
 PolynomialReverse[poly] Reverse `poly`.
-PolynomialReverse[poly,n] Reverse `poly` as a degree `n` polynomial.";
+PolynomialReverse[poly,n] Reverse `poly` as a degree `n` polynomial."; (* May be removed *)
 
 PolynomialRoots::usage = "\
 PolynomialRoots[poly,x] Return roots of `poly(x)`.
@@ -33,7 +33,7 @@ PolynomialMap[f] Return a function that applies `f` to each coefficient of a pol
 
 PolynomialFit::usage = "\
 PolynomialFit[expr,x,n] Fit `expr(x)` to a degree `n` polynomial.
-PolynomialFit[expr,n] Fit `expr` to a degree `n` polynomial.";
+PolynomialFit[expr,n] Fit `expr` to a degree `n` polynomial."; (* May be removed *)
 
 ComplexFactor::usage = "\
 ComplexFactor[poly,x] Factorize `poly(x)` over C.
@@ -54,6 +54,8 @@ ComplexApart[rat] Return the partial fraction decomposition of `rat` over C.";
 RealApart::usage = "\
 RealApart[rat,x] Return the partial fraction decomposition of `rat(x)` over R.
 RealApart[rat] Return the partial fraction decomposition of `rat` over R.";
+
+(* To be improved *)
 
 ContinuedFractionExpand::usage = "\
 ContinuedFractionExpand[f,{x,n}] \:7ed9\:51fa\:51fd\:6570 f \:7684\:524d n \:9879\:8fde\:5206\:6570\:5c55\:5f00.";
@@ -97,7 +99,6 @@ IgusaClebschI10[poly,x] \:8fd4\:56de\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x) \:768
 
 IgusaClebschInvariants::usage = "\
 IgusaClebschInvariants[poly,x] \:8fd4\:56de\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x) \:7684 Igusa-Clebsch \:4e0d\:53d8\:91cf.";
-(* \:51fa\:4e8e\:6027\:80fd\:8003\:8651\:524d\:56db\:4e2a\:51fd\:6570\:672a\:7ea6\:675f\:53c2\:6570 *)
 
 EllipticIntegralTransformOrder::usage = "\
 EllipticIntegralTransformOrder[poly,x] \:8fd4\:56de\:5c06\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x) \:76f8\:5173\:8d85\:692d\:5706\:79ef\:5206\:53d8\:6362\:4e3a\:692d\:5706\:79ef\:5206\:9700\:8981\:7684\:9636\:6570";
@@ -137,7 +138,7 @@ PassOptions[from_, to_, opts: OptionsPattern[]] := Sequence @@ FilterRules[{opts
 emvSymbols := Symbol /@ Characters @ "xyztuvw";
 
 
-ExpressionMainVariable[expr_] := SelectFirst[emvSymbols, !FreeQ[expr, #] &, FirstCase[expr, _Symbol? (Not @* NumericQ), Symbol, {-1}]];
+ExpressionMainVariable[expr_] := SelectFirst[emvSymbols, !FreeQ[expr, #] &, FirstCase[expr, _Symbol? (Not @* NumericQ), Missing["NotFound"], {-1}]];
 
 
 (* ::Input:: *)
