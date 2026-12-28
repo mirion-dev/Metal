@@ -207,8 +207,12 @@ PolynomialRoots[poly_] := PolynomialRoots[poly, ExpressionMainVariable@poly];
 (*PolynomialRootApproximant*)
 
 
-PolynomialRootApproximant[poly_, x_Symbol] := FromDigits[RootApproximant@Reverse@CoefficientList[poly, x], x];
-PolynomialRootApproximant[poly_] := PolynomialRootApproximant[poly, ExpressionMainVariable@poly];
+Options[PolynomialRootApproximant] = {WorkingPrecision -> 30};
+
+PolynomialRootApproximant[poly_, x_Symbol, OptionsPattern[]] := With[{precision = OptionValue@WorkingPrecision},
+    FromDigits[RootApproximant@N[#, precision] & /@ Reverse@CoefficientList[poly, x], x]
+];
+PolynomialRootApproximant[poly_, opts: OptionsPattern[]] := PolynomialRootApproximant[poly, ExpressionMainVariable@poly, opts];
 
 
 (* ::Input:: *)
