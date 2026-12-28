@@ -27,6 +27,10 @@ PolynomialRoots::usage = "\
 PolynomialRoots[poly,x] Return roots of `poly(x)`.
 PolynomialRoots[poly] Return roots of `poly`.";
 
+PolynomialRootReduce::usage = "\
+PolynomialRootReduce[poly,x] Apply root reduction to `poly(x)`.
+PolynomialRootReduce[poly] Apply root reduction to `poly`."
+
 PolynomialRootApproximant::usage = "\
 PolynomialRootApproximant[poly,x] Apply root approximation to `poly(x)`.
 PolynomialRootApproximant[poly] Apply root approximation to `poly`.";
@@ -204,10 +208,22 @@ PolynomialRoots[poly_] := PolynomialRoots[poly, ExpressionMainVariable@poly];
 
 
 (* ::Subsection:: *)
+(*PolynomialRootReduce*)
+
+
+PolynomialRootReduce[poly_, x_Symbol] := FromDigits[RootReduce /@ Reverse@CoefficientList[poly, x], x];
+PolynomialRootReduce[poly_] := PolynomialRootReduce[poly, ExpressionMainVariable@poly];
+
+
+(* ::Input:: *)
+(*PolynomialRootReduce[#,x]&/@{(-Root[549755813888 - 8589934592 # - 801749598208 #^2 + 296667316224 #^3 + 5107720192 #^4 - 3207296 #^5 + #^6& , 1, 0])^(1/7) (-Root[1 + 3207296 # + 5107720192 #^2 - 296667316224 #^3 - 801749598208 #^4 + 8589934592 #^5 + 549755813888 #^6& , 2, 0])^(1/7),Im[Root[1 - # + #^3& , 3, 0]]^2+Re[Root[1 - # + #^3& , 3, 0]]^2,Re[Root[{1 + #^2& , 1 + # #2 + # #2^4& }, {2, 1}]]/Im[Root[{1 + #^2& , 1 + # #2 + # #2^4& }, {2, 1}]]}//RepeatedTiming*)
+
+
+(* ::Subsection:: *)
 (*PolynomialRootApproximant*)
 
 
-Options[PolynomialRootApproximant] = {WorkingPrecision -> 30};
+Options[PolynomialRootApproximant] = {WorkingPrecision -> MachinePrecision};
 
 PolynomialRootApproximant[poly_, x_Symbol, OptionsPattern[]] := With[{precision = OptionValue@WorkingPrecision},
     FromDigits[RootApproximant@N[#, precision] & /@ Reverse@CoefficientList[poly, x], x]
@@ -263,7 +279,7 @@ ComplexFactor[poly_] := ComplexFactor[poly, ExpressionMainVariable@poly];
 (*RealFactor*)
 
 
-Options[RealFactor] = {Simplify -> PolynomialRootApproximant};
+Options[RealFactor] = {Simplify -> PolynomialRootReduce};
 
 RealFactor[poly_, x_Symbol, OptionsPattern[]] := With[{simplify = OptionValue@Simplify},
     LeadingCoefficient[poly, x] Product[
@@ -286,7 +302,7 @@ RealFactor[poly_, opts: OptionsPattern[]] := RealFactor[poly, ExpressionMainVari
 (*ApartArcTan*)
 
 
-Options[ApartArcTan] = {Simplify -> PolynomialRootApproximant, Constant -> True};
+Options[ApartArcTan] = {Simplify -> PolynomialRootReduce, Constant -> True};
 
 ApartArcTan[rat_, x_Symbol, OptionsPattern[]] := With[
     {simplify = OptionValue@Simplify, showConstant = OptionValue@Constant, pq = NumeratorDenominator@Together@rat},
