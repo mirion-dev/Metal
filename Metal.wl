@@ -4,7 +4,7 @@ BeginPackage["Metal`"];
 
 
 PassOptions::usage = "\
-PassOptions[from,to,opts] Pass `opts` from `from` to `to`."; (* May be removed *)
+PassOptions[from,to,opts] Pass `opts` from `from` to `to`."; (* May be removed. Used by: IBP, IBS, FastComplexPlot3D *)
 
 ExpressionMainVariable::usage = "\
 ExpressionMainVariable[expr] Return the main variable of `expr`.";
@@ -14,7 +14,7 @@ ExpressionMainVariables[expr,n] Return `n` main variables of `expr`.";
 
 CoefficientSeparation::usage = "\
 CoefficientSeparation[expr,x] Separate the coefficient and remaining terms from `expr(x)`.
-CoefficientSeparation[expr] Separate the coefficient and remaining terms from `expr`."; (* May be removed *)
+CoefficientSeparation[expr] Separate the coefficient and remaining terms from `expr`."; (* May be removed. Used by: IBP, IBS *)
 
 LeadingCoefficient::usage = "\
 LeadingCoefficient[poly,x] Return the leading coefficient of `poly(x)`.
@@ -24,7 +24,7 @@ PolynomialReverse::usage = "\
 PolynomialReverse[poly,x] Reverse `poly(x)`.
 PolynomialReverse[poly,x,n] Reverse `poly(x)` as a degree `n` polynomial.
 PolynomialReverse[poly] Reverse `poly`.
-PolynomialReverse[poly,n] Reverse `poly` as a degree `n` polynomial."; (* May be removed *)
+PolynomialReverse[poly,n] Reverse `poly` as a degree `n` polynomial."; (* May be removed. Used by: ContinuedFractionExpandPeriod *)
 
 PolynomialRoots::usage = "\
 PolynomialRoots[poly,x] Return roots of `poly(x)`.
@@ -36,7 +36,7 @@ PolynomialMap[f] Return a function that applies `f` to each coefficient of a pol
 
 PolynomialFit::usage = "\
 PolynomialFit[expr,x,n] Fit `expr(x)` to a degree `n` polynomial.
-PolynomialFit[expr,n] Fit `expr` to a degree `n` polynomial."; (* May be removed *)
+PolynomialFit[expr,n] Fit `expr` to a degree `n` polynomial."; (* May be removed. Used by: IntegrateCF *)
 
 ComplexFactor::usage = "\
 ComplexFactor[poly,x] Factorize `poly(x)` over C.
@@ -123,7 +123,7 @@ Begin["`Private`"];
 (*PassOptions*)
 
 
-PassOptions[from_, to_, opts: OptionsPattern[]] := Sequence @@ FilterRules[{opts, Sequence @@ Options@from}, Options@to];
+PassOptions[from_, to_, opts: OptionsPattern[]] := Sequence @@ FilterRules[Join[{opts}, Options@from], Options@to];
 
 
 (* ::Input:: *)
