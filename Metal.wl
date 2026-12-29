@@ -106,9 +106,6 @@ IgusaClebschInvariants[poly,x] \:8fd4\:56de\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x
 EllipticIntegralTransformOrder::usage = "\
 EllipticIntegralTransformOrder[poly,x] \:8fd4\:56de\:5c06\:4e8f\:683c 2 \:66f2\:7ebf y^2 = p(x) \:76f8\:5173\:8d85\:692d\:5706\:79ef\:5206\:53d8\:6362\:4e3a\:692d\:5706\:79ef\:5206\:9700\:8981\:7684\:9636\:6570";
 
-FastComplexPlot3D::usage = "\
-FastComplexPlot3D[f,{x,xmin,xmax},n] \:751f\:6210\:51fd\:6570 f \:5173\:4e8e x \:7684\:4e09\:7ef4\:590d\:5e73\:9762\:7ed8\:56fe.";
-
 Sampling; (* Used by: PolynomialFit *)
 
 
@@ -579,34 +576,6 @@ EllipticIntegralTransformOrder[poly_, x_Symbol] /; PolynomialQ[poly, x] && 5 <= 
 (*x (1-x)(-7744+20247 x-16326 x^2+2527 x^3),*)
 (*(x+2) (x^4-4 x^2+2)*)
 (*},x]//RepeatedTiming*)
-
-
-(* ::Section::Closed:: *)
-(*Plot*)
-
-
-(* ::Subsection:: *)
-(*FastComplexPlot3D*)
-
-
-Options[FastComplexPlot3D] = Join[{Mesh -> None, AxesLabel -> {Re, Im}, InterpolationOrder -> 0, WorkingPrecision -> MachinePrecision, Chop -> 10^(-10),
-     DiscretePlot -> True}, Options[ListPlot3D]];
-FastComplexPlot3D[fn_, {z_Symbol, zmin_, zmax_}, n_Integer, opts:OptionsPattern[]] /; n > 0 :=
-   Module[{delta, prec, rmin, rmax, imin, imax, f, data, colorf, cnt, cur, colorfd, ticks}, delta = OptionValue[Chop]; prec = OptionValue[WorkingPrecision];
-     {rmin, imin} = ReIm[N[zmin, prec]]; {rmax, imax} = ReIm[N[zmax, prec]]; f = Function[z, (If[NumericQ[#1], Chop[#1, delta], Indeterminate] & )[N[fn, prec]]];
-     data = Quiet[Table[f[a + b*I], {a, rmin, rmax, (rmax - rmin)/n}, {b, imin, imax, (imax - imin)/n}]];
-     colorf = Function[{x, y}, Hue[Arg[data[[Round[n*x + 1],Round[n*y + 1]]]]/(2*Pi), 0.75]]; cnt = 0;
-     colorfd = Function[{x, y}, If[Mod[cnt++, 4] == 0, cur = data[[Round[n*x + 1],Round[n*y + 1]]]]; Hue[Arg[cur]/(2*Pi), 0.75]];
-     ticks = Table[{(n*i)/4 + 1, (If[Abs[#1 - Round[#1]] < 0.01, Round[#1], #1] & )[Round[rmin + ((rmax - rmin)/4)*i, 0.01]]}, {i, 0, 4}];
-     ListPlot3D[Map[Abs, Transpose[data], {2}], ColorFunction -> If[OptionValue[DiscretePlot], colorfd, colorf], Ticks -> {ticks, ticks, Automatic},
-      PassOptions[FastComplexPlot3D, ListPlot3D, opts]]];
-
-
-(* ::Input:: *)
-(*{*)
-(*FastComplexPlot3D[Sin[x],{x,-10-10I,10+10I},30],*)
-(*ComplexPlot3D[Sin[x],{x,-10-10I,10+10I}]*)
-(*}*)
 
 
 End[];
