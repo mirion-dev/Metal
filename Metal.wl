@@ -4,7 +4,7 @@ BeginPackage["Metal`"];
 
 
 PassOptions::usage = "\
-PassOptions[from,to,opts] Pass `opts` from `from` to `to`."; (* May be removed. Used by: IBP, IBS, FastComplexPlot3D *)
+PassOptions[from,to,opts] Pass `opts` from `from` to `to`.";
 
 ExpressionMainVariable::usage = "\
 ExpressionMainVariable[expr] Return the main variable of `expr`.";
@@ -14,22 +14,22 @@ ExpressionMainVariables[expr,n] Return `n` main variables of `expr`.";
 
 CoefficientSeparation::usage = "\
 CoefficientSeparation[expr,x] Separate the coefficient and remaining terms from `expr(x)`.
-CoefficientSeparation[expr] Separate the coefficient and remaining terms from `expr`."; (* May be removed. Used by: IBP, IBS *)
+CoefficientSeparation[expr] Separate the coefficient and remaining terms from `expr`.";
 
 LeadingCoefficient::usage = "\
 LeadingCoefficient[poly,x] Return the leading coefficient of `poly(x)`.
 LeadingCoefficient[poly] Return the leading coefficient of `poly`.";
 
-PolynomialReverse::usage = "\
-PolynomialReverse[poly,x] Reverse `poly(x)`.
-PolynomialReverse[poly,x,n] Reverse `poly(x)` as a degree `n` polynomial.
-PolynomialReverse[poly] Reverse `poly`.
-PolynomialReverse[poly,n] Reverse `poly` as a degree `n` polynomial."; (* May be removed. Used by: ContinuedFractionExpandPeriod *)
-
 PolynomialMap::usage = "\
 PolynomialMap[f,x] Return a function that applies `f` to each coefficient of a polynomial with respect to `x`.
 PolynomialMap[f,{x,...}] Return a function that applies `f` to each coefficient of a polynomial with respect to `x, ...`.
 PolynomialMap[f] Return a function that applies `f` to each coefficient of a polynomial.";
+
+PolynomialReverse::usage = "\
+PolynomialReverse[poly,x] Reverse `poly(x)`.
+PolynomialReverse[poly,x,n] Reverse `poly(x)` as a degree `n` polynomial.
+PolynomialReverse[poly] Reverse `poly`.
+PolynomialReverse[poly,n] Reverse `poly` as a degree `n` polynomial.";
 
 PolynomialRoots::usage = "\
 PolynomialRoots[poly,x] Return roots of `poly(x)`.
@@ -37,7 +37,7 @@ PolynomialRoots[poly] Return roots of `poly`.";
 
 PolynomialFit::usage = "\
 PolynomialFit[expr,x,n] Fit `expr(x)` to a degree `n` polynomial.
-PolynomialFit[expr,n] Fit `expr` to a degree `n` polynomial."; (* May be removed. Used by: IntegrateCF *)
+PolynomialFit[expr,n] Fit `expr` to a degree `n` polynomial.";
 
 ComplexFactor::usage = "\
 ComplexFactor[poly,x] Factorize `poly(x)` over C.
@@ -47,10 +47,6 @@ RealFactor::usage = "\
 RealFactor[poly,x] Factorize `poly(x)` over R.
 RealFactor[poly] Factorize `poly` over R.";
 
-ApartArcTan::usage = "\
-ApartArcTan[rat,x] Decompose arctan(`rat(x)`) into sum(arctan(a x + b)) + c(x).
-ApartArcTan[rat] Decompose arctan(`rat`) into sum(arctan(a x + b)) + c(x).";
-
 ComplexApart::usage = "\
 ComplexApart[rat,x] Return the partial fraction decomposition of `rat(x)` over C.
 ComplexApart[rat] Return the partial fraction decomposition of `rat` over C.";
@@ -59,7 +55,9 @@ RealApart::usage = "\
 RealApart[rat,x] Return the partial fraction decomposition of `rat(x)` over R.
 RealApart[rat] Return the partial fraction decomposition of `rat` over R.";
 
-(* To be improved *)
+ApartArcTan::usage = "\
+ApartArcTan[rat,x] Decompose arctan(`rat(x)`) into sum(arctan(a x + b)) + c(x).
+ApartArcTan[rat] Decompose arctan(`rat`) into sum(arctan(a x + b)) + c(x).";
 
 ContinuedFractionExpand::usage = "\
 ContinuedFractionExpand[f,{x,n}] \:7ed9\:51fa\:51fd\:6570 f \:7684\:524d n \:9879\:8fde\:5206\:6570\:5c55\:5f00.";
@@ -118,7 +116,7 @@ Begin["`Private`"];
 
 
 (* ::Subsection:: *)
-(*PassOptions*)
+(*PassOptions (May be removed. Used by: IBP, IBS)*)
 
 
 PassOptions[from_, to_, opts: OptionsPattern[]] := Sequence @@ FilterRules[Join[{opts}, Options@from], Options@to];
@@ -165,7 +163,7 @@ ExpressionMainVariables[expr_, n_Integer] := With[{preferred = Select[emvSymbols
 
 
 (* ::Subsection:: *)
-(*CoefficientSeparation*)
+(*CoefficientSeparation (May be removed. Used by: IBP, IBS)*)
 
 
 CoefficientSeparation[expr_, x_Symbol] := If[FreeQ[expr, x], {expr, 1}, Replace[expr, Longest@c_. r_ /; FreeQ[c, x] :> {c, r}]];
@@ -194,22 +192,6 @@ LeadingCoefficient[poly_] := LeadingCoefficient[poly, ExpressionMainVariable@pol
 
 
 (* ::Subsection:: *)
-(*PolynomialReverse*)
-
-
-PolynomialReverse[poly_, x_Symbol] := FromDigits[CoefficientList[poly, x], x];
-PolynomialReverse[poly_, x_Symbol, n_Integer] := FromDigits[CoefficientList[poly, {x}, {n + 1}], x];
-
-PolynomialReverse[poly_] := PolynomialReverse[poly, ExpressionMainVariable@poly];
-PolynomialReverse[poly_, n_Integer] := PolynomialReverse[poly, ExpressionMainVariable@poly, n];
-
-
-(* ::Input:: *)
-(*PolynomialReverse[a x^4+b x^3+c x^2+d x+e,x]//RepeatedTiming*)
-(*PolynomialReverse[x+1,x,2]//RepeatedTiming*)
-
-
-(* ::Subsection:: *)
 (*PolynomialMap*)
 
 
@@ -234,6 +216,22 @@ PolynomialMap[f_] := Collect[#, ExpressionMainVariable@#, f] &;
 
 
 (* ::Subsection:: *)
+(*PolynomialReverse (May be removed. Used by: ContinuedFractionExpandPeriod)*)
+
+
+PolynomialReverse[poly_, x_Symbol] := FromDigits[CoefficientList[poly, x], x];
+PolynomialReverse[poly_, x_Symbol, n_Integer] := FromDigits[CoefficientList[poly, {x}, {n + 1}], x];
+
+PolynomialReverse[poly_] := PolynomialReverse[poly, ExpressionMainVariable@poly];
+PolynomialReverse[poly_, n_Integer] := PolynomialReverse[poly, ExpressionMainVariable@poly, n];
+
+
+(* ::Input:: *)
+(*PolynomialReverse[a x^4+b x^3+c x^2+d x+e,x]//RepeatedTiming*)
+(*PolynomialReverse[x+1,x,2]//RepeatedTiming*)
+
+
+(* ::Subsection:: *)
 (*PolynomialRoots*)
 
 
@@ -248,7 +246,7 @@ PolynomialRoots[poly_] := PolynomialRoots[poly, ExpressionMainVariable@poly];
 
 
 (* ::Subsection:: *)
-(*PolynomialFit*)
+(*PolynomialFit (May be removed. Used by: IntegrateCF)*)
 
 
 Options[PolynomialFit] = {Sampling -> (RandomReal[{# - 1, #}] &)};
@@ -307,6 +305,40 @@ RealFactor[poly_, opts: OptionsPattern[]] := RealFactor[poly, ExpressionMainVari
 
 
 (* ::Subsection:: *)
+(*ComplexApart*)
+
+
+ComplexApart[rat_, x_Symbol] := With[{pq = NumeratorDenominator@Together@rat}, {p = pq[[1]], q = pq[[2]]},
+    Apart[p / ComplexFactor[q, x], x]
+];
+ComplexApart[rat_] := ComplexApart[rat, ExpressionMainVariable@rat];
+
+
+(* ::Input:: *)
+(*tests={1,(x+2)/(2x-1),(4x^4+2x^2-x+1)/(3x^2-4),(x+1)^2/(2 (x^2+1)^2 (x-2)^2)};*)
+(*PartialFractions[#,x]&/@tests//Column//RepeatedTiming*)
+(*ComplexApart[#,x]&/@tests//Column//RepeatedTiming*)
+
+
+(* ::Subsection:: *)
+(*RealApart*)
+
+
+Options[RealApart] = Options@RealFactor;
+
+RealApart[rat_, x_Symbol, opts: OptionsPattern[]] := With[{pq = NumeratorDenominator@Together@rat}, {p = pq[[1]], q = pq[[2]]},
+    Apart[p / RealFactor[q, x, opts], x]
+];
+RealApart[rat_, opts: OptionsPattern[]] := RealApart[rat, ExpressionMainVariable@rat, opts];
+
+
+(* ::Input:: *)
+(*tests={1,1/(x^4+1),1/(x^2-5),1/(x^4+x^2-1)};*)
+(*PartialFractions[#,x,Extension->Reals]&/@tests//Column//RepeatedTiming*)
+(*RealApart[#,x]&/@tests//Column//RepeatedTiming*)
+
+
+(* ::Subsection:: *)
 (*ApartArcTan*)
 
 
@@ -333,38 +365,8 @@ ApartArcTan[rat_, opts: OptionsPattern[]] := ApartArcTan[rat, ExpressionMainVari
 (*ApartArcTan[#,x]&/@{1,x,1/x,2x/(1-x^2),x^2+1,(x+Sqrt[2])/(1-Sqrt[2]x),x+1/x,x^2/(x^4-1)}//Column//RepeatedTiming*)
 
 
-(* ::Subsection:: *)
-(*ComplexApart*)
-
-
-ComplexApart[rat_, x_Symbol] := Apart[#1 / ComplexFactor[#2, x] & @@ NumeratorDenominator@Together@rat, x];
-ComplexApart[rat_] := ComplexApart[rat, ExpressionMainVariable@rat];
-
-
-(* ::Input:: *)
-(*tests={1,(x+2)/(2x-1),(4x^4+2x^2-x+1)/(3x^2-4),(x+1)^2/(2 (x^2+1)^2 (x-2)^2)};*)
-(*PartialFractions[#,x]&/@tests//Column//RepeatedTiming*)
-(*ComplexApart[#,x]&/@tests//Column//RepeatedTiming*)
-
-
-(* ::Subsection:: *)
-(*RealApart*)
-
-
-Options[RealApart] = Options@RealFactor;
-
-RealApart[rat_, x_Symbol, opts: OptionsPattern[]] := Apart[#1 / RealFactor[#2, x, opts] & @@ NumeratorDenominator@Together@rat, x];
-RealApart[rat_, opts: OptionsPattern[]] := RealApart[rat, ExpressionMainVariable@rat, opts];
-
-
-(* ::Input:: *)
-(*tests={1,1/(x^4+1),1/(x^2-5),1/(x^4+x^2-1)};*)
-(*PartialFractions[#,x,Extension->Reals]&/@tests//Column//RepeatedTiming*)
-(*RealApart[#,x]&/@tests//Column//RepeatedTiming*)
-
-
-(* ::Section::Closed:: *)
-(*Continued Fraction*)
+(* ::Section:: *)
+(*Continued Fraction (To be improved)*)
 
 
 (* ::Subsection:: *)
@@ -412,8 +414,8 @@ FromContinuedFractionExpand[list_List] := Fold[#2 + 1/#1 & , Reverse[list]];
 (*FromContinuedFractionExpand@ContinuedFractionExpandPeriod[Sqrt[x^8+2 x^7+7 x^6+6 x^5-x^4-10 x^3-6 x^2+1],x]//Short//RepeatedTiming*)
 
 
-(* ::Section::Closed:: *)
-(*Indefinite Integral*)
+(* ::Section:: *)
+(*Indefinite Integral (To be improved)*)
 
 
 (* ::Subsection:: *)
@@ -509,8 +511,8 @@ IntegrateCF[(rat_)/Sqrt[rad_], x_Symbol, opts:OptionsPattern[]] /;  !PolynomialQ
 (*IntegrateCF[(3x+2)/(x^3+x^2-3x+1) 1/Sqrt[x+2x^2+2x^4-x^5],x,WorkingPrecision->100]//Short//RepeatedTiming*)
 
 
-(* ::Section::Closed:: *)
-(*Algebraic Curve*)
+(* ::Section:: *)
+(*Algebraic Curve (To be improved)*)
 
 
 (* ::Subsection:: *)
