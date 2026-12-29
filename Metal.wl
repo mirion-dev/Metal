@@ -26,13 +26,14 @@ PolynomialReverse[poly,x,n] Reverse `poly(x)` as a degree `n` polynomial.
 PolynomialReverse[poly] Reverse `poly`.
 PolynomialReverse[poly,n] Reverse `poly` as a degree `n` polynomial."; (* May be removed. Used by: ContinuedFractionExpandPeriod *)
 
+PolynomialMap::usage = "\
+PolynomialMap[f,x] Return a function that applies `f` to each coefficient of a polynomial with respect to `x`.
+PolynomialMap[f,{x,...}] Return a function that applies `f` to each coefficient of a polynomial with respect to `x, ...`.
+PolynomialMap[f] Return a function that applies `f` to each coefficient of a polynomial.";
+
 PolynomialRoots::usage = "\
 PolynomialRoots[poly,x] Return roots of `poly(x)`.
 PolynomialRoots[poly] Return roots of `poly`.";
-
-PolynomialMap::usage = "\
-PolynomialMap[f,x] Return a function that applies `f` to each coefficient of a polynomial with respect to `x`.
-PolynomialMap[f] Return a function that applies `f` to each coefficient of a polynomial.";
 
 PolynomialFit::usage = "\
 PolynomialFit[expr,x,n] Fit `expr(x)` to a degree `n` polynomial.
@@ -149,10 +150,10 @@ ExpressionMainVariable[expr_] := SelectFirst[emvSymbols, !FreeQ[expr, #] &, Firs
 (*ExpressionMainVariables*)
 
 
-ExpressionMainVariables[expr_, n_Integer] := With[{vars = Select[emvSymbols, !FreeQ[expr, #] &, n]},
-    If[Length@vars == n,
-        vars,
-        With[{result = Join[vars, Cases[expr, Except[Alternatives @@ vars, _Symbol? (Not @* NumericQ)], {-1}, n - Length@vars]]}, 
+ExpressionMainVariables[expr_, n_Integer] := With[{preferred = Select[emvSymbols, !FreeQ[expr, #] &, n]},
+    If[Length@preferred == n,
+        preferred,
+        With[{result = Join[preferred, Cases[expr, Except[Alternatives @@ preferred, _Symbol? (Not @* NumericQ)], {-1}, n - Length@preferred]]}, 
             If[Length@result == n, result, Missing@"NotFound"]
         ]
     ]
@@ -213,6 +214,7 @@ PolynomialReverse[poly_, n_Integer] := PolynomialReverse[poly, ExpressionMainVar
 
 
 PolynomialMap[f_, x_Symbol] := Collect[#, x, f] &;
+PolynomialMap[f_, vars_List] := Collect[#, vars, f] &;
 PolynomialMap[f_] := Collect[#, ExpressionMainVariable@#, f] &;
 
 
@@ -287,11 +289,11 @@ ComplexFactor[poly_] := ComplexFactor[poly, ExpressionMainVariable@poly];
 
 Options[RealFactor] = {Simplify -> PolynomialMap@RootReduce};
 
-RealFactor[poly_, x_Symbol, OptionsPattern[]] := With[{simplify = OptionValue@Simplify},
-    LeadingCoefficient[poly, x] Product[
-        If[RealValuedNumericQ@r, x - r, (x - Re@r)^2 + Im@r^2 // simplify],
-        {r, Select[PolynomialRoots[poly, x], Im@# >= 0 &]}
-    ]
+RealFactor[poly_, x_Symbol, OptionsPattern[]] := With[
+    {simplify = OptionValue@Simplify, roots = GroupBy[PolynomialRoots[poly, x], Sign @* Im]},
+    {real = Lookup[roots, 0, {}], comp = Lookup[roots, 1, {}]},
+    {re = Re@comp, im = Im@comp},
+    LeadingCoefficient[poly, x] Times @@ (x - real) Times @@ simplify[(x - re)^2 + im^2]
 ];
 RealFactor[poly_, opts: OptionsPattern[]] := RealFactor[poly, ExpressionMainVariable@poly, opts];
 
