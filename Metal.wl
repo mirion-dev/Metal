@@ -9,6 +9,9 @@ PassOptions[from,to,opts] Pass `opts` from `from` to `to`."; (* May be removed *
 ExpressionMainVariable::usage = "\
 ExpressionMainVariable[expr] Return the main variable of `expr`.";
 
+ExpressionMainVariables::usage = "\
+ExpressionMainVariables[expr,n] Return `n` main variables of `expr`.";
+
 CoefficientSeparation::usage = "\
 CoefficientSeparation[expr,x] Separate the coefficient and remaining terms from `expr(x)`.
 CoefficientSeparation[expr] Separate the coefficient and remaining terms from `expr`."; (* May be removed *)
@@ -135,14 +138,32 @@ PassOptions[from_, to_, opts: OptionsPattern[]] := Sequence @@ FilterRules[{opts
 (*ExpressionMainVariable*)
 
 
-emvSymbols := Symbol /@ Characters @ "xyztuvw";
+emvSymbols := Symbol /@ {"x", "y", "z", "t", "u", "v", "w"};
 
 
-ExpressionMainVariable[expr_] := SelectFirst[emvSymbols, !FreeQ[expr, #] &, FirstCase[expr, _Symbol? (Not @* NumericQ), Missing["NotFound"], {-1}]];
+ExpressionMainVariable[expr_] := SelectFirst[emvSymbols, !FreeQ[expr, #] &, FirstCase[expr, _Symbol? (Not @* NumericQ), Missing@"NotFound", {-1}]];
 
 
 (* ::Input:: *)
 (*ExpressionMainVariable/@{1,a,x,a/(a+x),E^x,Sin[\[Theta]]}//RepeatedTiming*)
+
+
+(* ::Subsection:: *)
+(*ExpressionMainVariables*)
+
+
+ExpressionMainVariables[expr_, n_Integer] := With[{vars = Select[emvSymbols, !FreeQ[expr, #] &, n]},
+    If[Length@vars == n,
+        vars,
+        With[{result = Join[vars, Cases[expr, Except[Alternatives @@ vars, _Symbol? (Not @* NumericQ)], {-1}, n - Length@vars]]}, 
+            If[Length@result == n, result, Missing@"NotFound"]
+        ]
+    ]
+];
+
+
+(* ::Input:: *)
+(*ExpressionMainVariables[#,2]&/@{1,a,a x+b,a x+b y,x^y,E^a/(Sin[x]+y)}//RepeatedTiming*)
 
 
 (* ::Subsection:: *)
